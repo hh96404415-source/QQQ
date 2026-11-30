@@ -259,8 +259,8 @@
 
   @media (max-aspect-ratio: 3/4){
     #app{flex-direction:column}
-    #farmPane{width:100%;height:52%}
-    #gamePane{width:100%;height:48%}
+    #farmPane{width:100%;height:100%}
+    #gamePane{width:100%;height:100%}
   }
 
   /* ── 反饋動畫 ── */
@@ -367,6 +367,16 @@
     background:rgba(15,23,42,.78);border:1px solid rgba(255,255,255,.16);border-radius:999px}
   @media (max-width:760px), (orientation:portrait){
     #hudTop{top:64px;left:10px;max-width:calc(100% - 20px)}
+  }
+  /* 示範模式（未登入）提示：貼在頂部中央，不擋 HUD */
+  #demoBar{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:34;
+    display:flex;align-items:center;gap:6px;max-width:calc(100% - 220px);
+    padding:8px 14px;border-radius:999px;font-size:13px;font-weight:800;white-space:nowrap;
+    background:rgba(120,53,15,.86);border:1px solid rgba(251,191,36,.55);color:#fde68a;
+    box-shadow:0 4px 16px rgba(0,0,0,.35)}
+  #demoBar a{color:#fef3c7;text-decoration:underline}
+  @media (max-width:760px), (orientation:portrait){
+    #demoBar{top:118px;max-width:calc(100% - 20px);font-size:12px}
   }
   #homeBtn{position:absolute;top:10px;right:68px;z-index:31;display:flex;align-items:center;
     justify-content:center;width:46px;height:46px;border-radius:14px;text-decoration:none;
@@ -2696,6 +2706,14 @@
   if (window.Wallet && farmArea) {
     window.Wallet.mount(farmArea);
     layoutHud();
+  }
+
+  /* 示範模式（未登入）提示：孩子沒登入就看不到金幣與時間倒數，引導回去登入 */
+  if (window.Wallet && !window.Wallet.isReal()) {
+    var _db = document.createElement('div');
+    _db.id = 'demoBar';
+    _db.innerHTML = '🔒 示範模式（未登入）— <a href="index.html">回主畫面輸入 PIN</a> 才能看到金幣和時間';
+    farmArea.appendChild(_db);
   }
 
   /* ── 每日任務：全年齡段、只加成不懲罰，3 個小目標做完發金幣 ── */
