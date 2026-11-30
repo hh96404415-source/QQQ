@@ -44,7 +44,7 @@ except Exception:
     pass
 
 # ---- 本檔版本（每次發布 bump；OTA 拿雲端 enforce_version 跟它比）----
-ENFORCE_VERSION = 9
+ENFORCE_VERSION = 10
 
 # ---- 預設值（無 /root/enforce-config.json 時的佔位；真實值只在 config.json）----
 _DEFAULTS = {
@@ -74,6 +74,7 @@ TSRC6 = "tsrc6"               # study 裝置來源 IP 集合（IPv6）
 WHITELIST_TTL = 900           # 白名單 IP 每 15 分鐘重解析一次
 NFT = "/usr/sbin/nft"         # 用絕對路徑（procd 的 PATH 可能不含 /usr/sbin）
 TC = "/sbin/tc"
+THROTTLE_ENABLED = False       # 暫時關閉限流（tc/nft 疑似把手機下載封包卡死，先關測 Roblox）
 
 
 def _sh(cmd):
@@ -341,6 +342,8 @@ class Enforcer:
 
     # ---- 限流（流量整形）：study 裝置的非白名單流量壓到龜速 ----
     def _throttle_available(self):
+        if not THROTTLE_ENABLED:
+            return False
         try:
             return os.path.exists(NFT) and os.path.exists(TC)
         except Exception:
@@ -435,6 +438,13 @@ class Enforcer:
         self._throttle_tick(devices)
 
     def run(self):
+        # 限流關閉時，開機就把殘留的 tc qdisc 清掉（kernel 狀態不隨 OTA 重啟消失）
+        if not THROTTLE_ENABLED:
+            _sh(TC + " qdisc del dev " + THROTTLE_IF + " root")
+            _sh(NFT + " delete set " + THROTTLE_TABLE + " " + TSRC4)
+            _sh(NFT + " delete set " + THROTTLE_TABLE + " " + TSRC6)
+            _sh(NFT + " delete set " + THROTTLE_TABLE + " " + WHITELIST4)
+            _sh(NFT + " delete set " + THROTTLE_TABLE + " " + WHITELIST6)
         while True:
             now = time.time()
             if now - self.synced_at >= self.interval:
