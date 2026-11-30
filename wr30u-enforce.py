@@ -44,7 +44,7 @@ except Exception:
     pass
 
 # ---- 本檔版本（每次發布 bump；OTA 拿雲端 enforce_version 跟它比）----
-ENFORCE_VERSION = 5
+ENFORCE_VERSION = 6
 
 # ---- 預設值（無 /root/enforce-config.json 時的佔位；真實值只在 config.json）----
 _DEFAULTS = {
@@ -339,13 +339,15 @@ class Enforcer:
     def _nft_replace(self, name, elems):
         _sh("%s flush set %s %s" % (NFT, THROTTLE_TABLE, name))
         if elems:
-            _sh("%s add element %s %s { %s }" % (NFT, THROTTLE_TABLE, name, ", ".join(sorted(elems))))
+            # 用單引號包住 {}，否則 /bin/sh 會把 {} 當 compound command 吃掉
+            _sh("%s add element %s %s '{ %s }'" % (NFT, THROTTLE_TABLE, name, ", ".join(sorted(elems))))
 
     def _throttle_setup(self):
         """建 nftables sets + mark 規則 + tc HTB（只跑一次，冪等）。"""
         for name, typ in ((WHITELIST4, "ipv4_addr"), (WHITELIST6, "ipv6_addr"),
                           (TSRC4, "ipv4_addr"), (TSRC6, "ipv6_addr")):
-            _sh("%s add set %s %s { type %s; }" % (NFT, THROTTLE_TABLE, name, typ))
+            # 用單引號包住 { type ...; }，否則 /bin/sh 把 {} 當 block、; 當分隔
+            _sh("%s add set %s %s '{ type %s; }'" % (NFT, THROTTLE_TABLE, name, typ))
         # mark：study 來源 且 目的非白名單 → 0x20（forward 鏈，盒子自己 OUTPUT 不受影響）
         _sh("%s insert rule %s forward ip saddr @%s ip daddr != @%s meta mark set 0x20"
             % (NFT, THROTTLE_TABLE, TSRC4, WHITELIST4))
