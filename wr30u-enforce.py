@@ -44,7 +44,7 @@ except Exception:
     pass
 
 # ---- 本檔版本（每次發布 bump；OTA 拿雲端 enforce_version 跟它比）----
-ENFORCE_VERSION = 10
+ENFORCE_VERSION = 11
 
 # ---- 預設值（無 /root/enforce-config.json 時的佔位；真實值只在 config.json）----
 _DEFAULTS = {
@@ -445,6 +445,12 @@ class Enforcer:
             _sh(NFT + " delete set " + THROTTLE_TABLE + " " + TSRC6)
             _sh(NFT + " delete set " + THROTTLE_TABLE + " " + WHITELIST4)
             _sh(NFT + " delete set " + THROTTLE_TABLE + " " + WHITELIST6)
+        # 盒子 WAN 無 IPv6 預設路由 → 關 LAN 的 RA/DHCPv6，讓孩子裝置 fallback IPv4
+        # （Roblox 這類 IPv6-preferring App 在「有 ULA 地址但無路由」時會 CONNECTION ERROR）
+        _sh("uci set dhcp.lan.ra='disabled'")
+        _sh("uci set dhcp.lan.dhcpv6='disabled'")
+        _sh("uci commit dhcp")
+        _sh("/etc/init.d/odhcpd restart")
         while True:
             now = time.time()
             if now - self.synced_at >= self.interval:
