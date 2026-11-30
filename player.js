@@ -23,7 +23,11 @@
     { id: 'demo_b', name: '李美欣', nick: '美欣', pet: '竹筍熊', tag: '卡關型', emoji: '🐣' }
   ];
 
-  function isData(k) { return k.indexOf('dsh_') === 0 && k.indexOf('dsh__') !== 0; }
+  /* session token 是「這部機」的憑證，不是小朋友資料——不能被 bind 換人時當資料清掉/搬走 */
+  function isData(k) {
+    if (k === 'dsh_sess') return false;
+    return k.indexOf('dsh_') === 0 && k.indexOf('dsh__') !== 0;
+  }
 
   function snapshot() {
     var o = {};
