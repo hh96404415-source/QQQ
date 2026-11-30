@@ -44,7 +44,7 @@ except Exception:
     pass
 
 # ---- 本檔版本（每次發布 bump；OTA 拿雲端 enforce_version 跟它比）----
-ENFORCE_VERSION = 8
+ENFORCE_VERSION = 9
 
 # ---- 預設值（無 /root/enforce-config.json 時的佔位；真實值只在 config.json）----
 _DEFAULTS = {
@@ -291,7 +291,10 @@ class Enforcer:
                                      headers=self._ag_auth_header(), method=method)
         try:
             with urllib.request.urlopen(req, timeout=5) as r:
-                return json.loads(r.read().decode("utf-8"))
+                raw = r.read().decode("utf-8").strip()
+                # AdGuard 的 POST（/clients/update、/clients/add、/dns_config…）成功時回
+                # 200 空 body，json.loads("") 會拋 Expecting value → 空 body 視為成功。
+                return json.loads(raw) if raw else {}
         except Exception as e:
             print("[adguard] %s %s failed: %s" % (method, path, e))
             return None
