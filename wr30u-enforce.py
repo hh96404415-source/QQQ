@@ -44,7 +44,7 @@ except Exception:
     pass
 
 # ---- 本檔版本（每次發布 bump；OTA 拿雲端 enforce_version 跟它比）----
-ENFORCE_VERSION = 6
+ENFORCE_VERSION = 8
 
 # ---- 預設值（無 /root/enforce-config.json 時的佔位；真實值只在 config.json）----
 _DEFAULTS = {
@@ -82,6 +82,17 @@ def _sh(cmd):
         os.system(cmd + " 2>/dev/null")
     except Exception:
         pass
+
+
+def _sh_out(cmd):
+    """跑命令並回傳 stdout（寫暫存檔再讀，python3-light 可能沒 subprocess）。"""
+    path = "/tmp/familyos-out.txt"
+    try:
+        os.system(cmd + " > " + path + " 2>/dev/null")
+        with open(path, encoding="utf-8", errors="replace") as f:
+            return f.read()
+    except Exception:
+        return ""
 
 
 def load_config():
@@ -254,6 +265,19 @@ class Enforcer:
             pass
         return devs
 
+    # ---- IPv6 鄰居表 → {mac: [IPv6...]}（dhcp.leases 只有 IPv4，IPv6 下載會漏）----
+    def _ipv6_map(self):
+        out = _sh_out("ip -6 neigh show dev " + THROTTLE_IF)
+        m = {}
+        for line in out.splitlines():
+            parts = line.split()
+            # 格式：<ipv6> lladdr <mac> ref ... REACHABLE/STALE
+            if len(parts) >= 3 and parts[1] == "lladdr":
+                ip, mac = parts[0], parts[2].lower()
+                if ":" in ip and not ip.startswith("fe80:"):
+                    m.setdefault(mac, []).append(ip)
+        return m
+
     # ---- AdGuard Home API（per-client 過濾開關）----
     def _ag_auth_header(self):
         raw = ("%s:%s" % (ADGUARD_USER, ADGUARD_PASS)).encode("utf-8")
@@ -348,10 +372,11 @@ class Enforcer:
                           (TSRC4, "ipv4_addr"), (TSRC6, "ipv6_addr")):
             # 用單引號包住 { type ...; }，否則 /bin/sh 把 {} 當 block、; 當分隔
             _sh("%s add set %s %s '{ type %s; }'" % (NFT, THROTTLE_TABLE, name, typ))
-        # mark：study 來源 且 目的非白名單 → 0x20（forward 鏈，盒子自己 OUTPUT 不受影響）
-        _sh("%s insert rule %s forward ip saddr @%s ip daddr != @%s meta mark set 0x20"
+        # mark：目的=study 裝置 且 來源非白名單 → 0x20（forward 鏈，盒子自己 OUTPUT 不受影響）
+        # tc HTB 在 br-lan egress＝下載方向，所以 mark「下載」(daddr@tsrc)，不是上傳(saddr@tsrc)
+        _sh("%s insert rule %s forward ip daddr @%s ip saddr != @%s meta mark set 0x20"
             % (NFT, THROTTLE_TABLE, TSRC4, WHITELIST4))
-        _sh("%s insert rule %s forward ip6 saddr @%s ip6 daddr != @%s meta mark set 0x20"
+        _sh("%s insert rule %s forward ip6 daddr @%s ip6 saddr != @%s meta mark set 0x20"
             % (NFT, THROTTLE_TABLE, TSRC6, WHITELIST6))
         # tc HTB：default=fast(1:10)，fwmark 0x20 → slow(1:20)
         _sh("%s qdisc del dev %s root" % (TC, THROTTLE_IF))
@@ -372,12 +397,15 @@ class Enforcer:
             self._wl_at = time.time()
             self._nft_replace(WHITELIST4, self._wl4)
             self._nft_replace(WHITELIST6, self._wl6)
-        # study 裝置 IP
+        # study 裝置 IP（IPv4 來自 dhcp.leases；IPv6 來自鄰居表，否則 IPv6 下載完全不壓）
         s4, s6 = set(), set()
+        v6map = self._ipv6_map()
         for dev in devices:
             if self.mode_for(dev["mac"]) == "study":
                 ip = dev.get("ip") or ""
                 (s6 if ":" in ip else s4).add(ip)
+                for v6 in v6map.get(dev["mac"], []):
+                    s6.add(v6)
         if (s4 or s6) and not self._throttle_ready:
             self._throttle_setup()
             self._throttle_ready = True
