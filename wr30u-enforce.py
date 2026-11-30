@@ -44,7 +44,7 @@ except Exception:
     pass
 
 # ---- 本檔版本（每次發布 bump；OTA 拿雲端 enforce_version 跟它比）----
-ENFORCE_VERSION = 4
+ENFORCE_VERSION = 5
 
 # ---- 預設值（無 /root/enforce-config.json 時的佔位；真實值只在 config.json）----
 _DEFAULTS = {
@@ -72,6 +72,8 @@ WHITELIST6 = "wl6"
 TSRC4 = "tsrc4"               # study 裝置來源 IP 集合（IPv4）
 TSRC6 = "tsrc6"               # study 裝置來源 IP 集合（IPv6）
 WHITELIST_TTL = 900           # 白名單 IP 每 15 分鐘重解析一次
+NFT = "/usr/sbin/nft"         # 用絕對路徑（procd 的 PATH 可能不含 /usr/sbin）
+TC = "/sbin/tc"
 
 
 def _sh(cmd):
@@ -313,16 +315,17 @@ class Enforcer:
     # ---- 限流（流量整形）：study 裝置的非白名單流量壓到龜速 ----
     def _throttle_available(self):
         try:
-            return (os.system("command -v nft >/dev/null 2>&1") == 0
-                    and os.system("command -v tc >/dev/null 2>&1") == 0)
+            return os.path.exists(NFT) and os.path.exists(TC)
         except Exception:
             return False
 
     def _resolve_allow(self):
         """把白名單域名解析成 IP 集合（IPv4/IPv6 分開）。"""
         ips4, ips6 = set(), set()
-        for d in (self.schedule.get("allow") or []):
-            d = (d or "").strip().lower()
+        for item in (self.schedule.get("allow") or []):
+            # allow 可能是 dict {domain, category}（GAS resolveBlocklist）或純字串
+            d = (item.get("domain") if isinstance(item, dict) else item) or ""
+            d = str(d).strip().lower()
             if not d or d == "*":
                 continue
             try:
@@ -334,28 +337,28 @@ class Enforcer:
         return ips4, ips6
 
     def _nft_replace(self, name, elems):
-        _sh("nft flush set %s %s" % (THROTTLE_TABLE, name))
+        _sh("%s flush set %s %s" % (NFT, THROTTLE_TABLE, name))
         if elems:
-            _sh("nft add element %s %s { %s }" % (THROTTLE_TABLE, name, ", ".join(sorted(elems))))
+            _sh("%s add element %s %s { %s }" % (NFT, THROTTLE_TABLE, name, ", ".join(sorted(elems))))
 
     def _throttle_setup(self):
         """建 nftables sets + mark 規則 + tc HTB（只跑一次，冪等）。"""
         for name, typ in ((WHITELIST4, "ipv4_addr"), (WHITELIST6, "ipv6_addr"),
                           (TSRC4, "ipv4_addr"), (TSRC6, "ipv6_addr")):
-            _sh("nft add set %s %s { type %s; }" % (THROTTLE_TABLE, name, typ))
+            _sh("%s add set %s %s { type %s; }" % (NFT, THROTTLE_TABLE, name, typ))
         # mark：study 來源 且 目的非白名單 → 0x20（forward 鏈，盒子自己 OUTPUT 不受影響）
-        _sh("nft insert rule %s forward ip saddr @%s ip daddr != @%s meta mark set 0x20"
-            % (THROTTLE_TABLE, TSRC4, WHITELIST4))
-        _sh("nft insert rule %s forward ip6 saddr @%s ip6 daddr != @%s meta mark set 0x20"
-            % (THROTTLE_TABLE, TSRC6, WHITELIST6))
+        _sh("%s insert rule %s forward ip saddr @%s ip daddr != @%s meta mark set 0x20"
+            % (NFT, THROTTLE_TABLE, TSRC4, WHITELIST4))
+        _sh("%s insert rule %s forward ip6 saddr @%s ip6 daddr != @%s meta mark set 0x20"
+            % (NFT, THROTTLE_TABLE, TSRC6, WHITELIST6))
         # tc HTB：default=fast(1:10)，fwmark 0x20 → slow(1:20)
-        _sh("tc qdisc del dev %s root" % THROTTLE_IF)
-        _sh("tc qdisc add dev %s root handle 1: htb default 10" % THROTTLE_IF)
-        _sh("tc class add dev %s parent 1: classid 1:10 htb rate 1000mbit" % THROTTLE_IF)
-        _sh("tc class add dev %s parent 1: classid 1:20 htb rate %dkbit ceil %dkbit"
-            % (THROTTLE_IF, THROTTLE_RATE_KBPS, THROTTLE_RATE_KBPS))
-        _sh("tc filter add dev %s parent 1: protocol ip handle 0x20 fw classid 1:20" % THROTTLE_IF)
-        _sh("tc filter add dev %s parent 1: protocol ipv6 handle 0x20 fw classid 1:20" % THROTTLE_IF)
+        _sh("%s qdisc del dev %s root" % (TC, THROTTLE_IF))
+        _sh("%s qdisc add dev %s root handle 1: htb default 10" % (TC, THROTTLE_IF))
+        _sh("%s class add dev %s parent 1: classid 1:10 htb rate 1000mbit" % (TC, THROTTLE_IF))
+        _sh("%s class add dev %s parent 1: classid 1:20 htb rate %dkbit ceil %dkbit"
+            % (TC, THROTTLE_IF, THROTTLE_RATE_KBPS, THROTTLE_RATE_KBPS))
+        _sh("%s filter add dev %s parent 1: protocol ip handle 0x20 fw classid 1:20" % (TC, THROTTLE_IF))
+        _sh("%s filter add dev %s parent 1: protocol ipv6 handle 0x20 fw classid 1:20" % (TC, THROTTLE_IF))
 
     def _throttle_tick(self, devices):
         """每秒：研究模式裝置→壓非白名單；全 free 或無 nft/tc→清空（不壓）。"""
