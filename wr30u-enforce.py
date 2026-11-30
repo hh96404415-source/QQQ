@@ -31,6 +31,7 @@ wr30u-enforce.py — Family OS 執法盒（Xiaomi WR30U / OpenWrt 24.10）
 import base64
 import json
 import os
+import socket
 import sys
 import time
 import urllib.request
@@ -43,7 +44,7 @@ except Exception:
     pass
 
 # ---- 本檔版本（每次發布 bump；OTA 拿雲端 enforce_version 跟它比）----
-ENFORCE_VERSION = 3
+ENFORCE_VERSION = 4
 
 # ---- 預設值（無 /root/enforce-config.json 時的佔位；真實值只在 config.json）----
 _DEFAULTS = {
@@ -59,6 +60,26 @@ _DEFAULTS = {
 
 CONFIG_PATH = "/root/enforce-config.json"
 SELF_PATH = "/root/wr30u-enforce.py"
+
+# ---- 限流（流量整形）設定 ----
+# study 模式＝把「非白名單」的全部流量壓到龜速（App 藏 IP／DoH／QUIC 都躲不掉）。
+# 白名單（game + 學習 + 通訊）全速；其餘（影音/遊戲）壓 THROTTLE_RATE_KBPS。
+THROTTLE_IF = "br-lan"        # LAN 橋（DSA 標準名），DSA 下 br-lan egress = 孩子下載方向
+THROTTLE_RATE_KBPS = 128      # 非白名單速率（128kbps ≈ 影片無限緩衝、文字勉強能開）
+THROTTLE_TABLE = "inet fw4"   # OpenWrt 24.10 fw4 的 nftables 表
+WHITELIST4 = "wl4"
+WHITELIST6 = "wl6"
+TSRC4 = "tsrc4"               # study 裝置來源 IP 集合（IPv4）
+TSRC6 = "tsrc6"               # study 裝置來源 IP 集合（IPv6）
+WHITELIST_TTL = 900           # 白名單 IP 每 15 分鐘重解析一次
+
+
+def _sh(cmd):
+    """跑 shell 命令（不抓 stdout、錯誤忽略）。用 os.system 避免 subprocess 依賴。"""
+    try:
+        os.system(cmd + " 2>/dev/null")
+    except Exception:
+        pass
 
 
 def load_config():
@@ -93,6 +114,13 @@ class Enforcer:
         self.last_rev = None
         self._applied = {}   # mac -> 目前套用狀態（free/study），避免重複 call API
         self._last_ota_try = 0.0
+        # 限流狀態
+        self._wl4 = set()        # 白名單 IPv4
+        self._wl6 = set()        # 白名單 IPv6
+        self._wl_at = 0.0        # 上次解析白名單 IP 的時間
+        self._tsrc4 = set()      # 已套用的 study 裝置 IPv4（比對避免重複 nft 寫）
+        self._tsrc6 = set()
+        self._throttle_ready = False   # tc/nft 規則是否已建好（只建一次）
 
     # ---- 拉時間表 ----
     def sync(self):
@@ -282,17 +310,93 @@ class Enforcer:
                           {"name": name, "ids": ident,
                            "filtering_enabled": enabled, "use_global_settings": False})
 
+    # ---- 限流（流量整形）：study 裝置的非白名單流量壓到龜速 ----
+    def _throttle_available(self):
+        try:
+            return (os.system("command -v nft >/dev/null 2>&1") == 0
+                    and os.system("command -v tc >/dev/null 2>&1") == 0)
+        except Exception:
+            return False
+
+    def _resolve_allow(self):
+        """把白名單域名解析成 IP 集合（IPv4/IPv6 分開）。"""
+        ips4, ips6 = set(), set()
+        for d in (self.schedule.get("allow") or []):
+            d = (d or "").strip().lower()
+            if not d or d == "*":
+                continue
+            try:
+                for info in socket.getaddrinfo(d, None, socket.AF_UNSPEC, socket.SOCK_STREAM):
+                    ip = info[4][0]
+                    (ips6 if ":" in ip else ips4).add(ip)
+            except Exception:
+                pass
+        return ips4, ips6
+
+    def _nft_replace(self, name, elems):
+        _sh("nft flush set %s %s" % (THROTTLE_TABLE, name))
+        if elems:
+            _sh("nft add element %s %s { %s }" % (THROTTLE_TABLE, name, ", ".join(sorted(elems))))
+
+    def _throttle_setup(self):
+        """建 nftables sets + mark 規則 + tc HTB（只跑一次，冪等）。"""
+        for name, typ in ((WHITELIST4, "ipv4_addr"), (WHITELIST6, "ipv6_addr"),
+                          (TSRC4, "ipv4_addr"), (TSRC6, "ipv6_addr")):
+            _sh("nft add set %s %s { type %s; }" % (THROTTLE_TABLE, name, typ))
+        # mark：study 來源 且 目的非白名單 → 0x20（forward 鏈，盒子自己 OUTPUT 不受影響）
+        _sh("nft insert rule %s forward ip saddr @%s ip daddr != @%s meta mark set 0x20"
+            % (THROTTLE_TABLE, TSRC4, WHITELIST4))
+        _sh("nft insert rule %s forward ip6 saddr @%s ip6 daddr != @%s meta mark set 0x20"
+            % (THROTTLE_TABLE, TSRC6, WHITELIST6))
+        # tc HTB：default=fast(1:10)，fwmark 0x20 → slow(1:20)
+        _sh("tc qdisc del dev %s root" % THROTTLE_IF)
+        _sh("tc qdisc add dev %s root handle 1: htb default 10" % THROTTLE_IF)
+        _sh("tc class add dev %s parent 1: classid 1:10 htb rate 1000mbit" % THROTTLE_IF)
+        _sh("tc class add dev %s parent 1: classid 1:20 htb rate %dkbit ceil %dkbit"
+            % (THROTTLE_IF, THROTTLE_RATE_KBPS, THROTTLE_RATE_KBPS))
+        _sh("tc filter add dev %s parent 1: protocol ip handle 0x20 fw classid 1:20" % THROTTLE_IF)
+        _sh("tc filter add dev %s parent 1: protocol ipv6 handle 0x20 fw classid 1:20" % THROTTLE_IF)
+
+    def _throttle_tick(self, devices):
+        """每秒：研究模式裝置→壓非白名單；全 free 或無 nft/tc→清空（不壓）。"""
+        if not self._throttle_available():
+            return
+        # 白名單 IP（15 分鐘 TTL）
+        if time.time() - self._wl_at >= WHITELIST_TTL:
+            self._wl4, self._wl6 = self._resolve_allow()
+            self._wl_at = time.time()
+            self._nft_replace(WHITELIST4, self._wl4)
+            self._nft_replace(WHITELIST6, self._wl6)
+        # study 裝置 IP
+        s4, s6 = set(), set()
+        for dev in devices:
+            if self.mode_for(dev["mac"]) == "study":
+                ip = dev.get("ip") or ""
+                (s6 if ":" in ip else s4).add(ip)
+        if (s4 or s6) and not self._throttle_ready:
+            self._throttle_setup()
+            self._throttle_ready = True
+            print("[throttle] tc+nft 上線，study 裝置非白名單壓 %dkbps" % THROTTLE_RATE_KBPS)
+        if s4 != self._tsrc4:
+            self._nft_replace(TSRC4, s4)
+            self._tsrc4 = s4
+        if s6 != self._tsrc6:
+            self._nft_replace(TSRC6, s6)
+            self._tsrc6 = s6
+
     # ---- 每秒執法 ----
     def enforce_once(self):
         if not self.schedule:
             return
-        for dev in self.online_devices():
+        devices = self.online_devices()
+        for dev in devices:
             mac = dev["mac"]
             want = self.mode_for(mac)            # 'free' or 'study'
             if self._applied.get(mac) == want:
                 continue
             self.apply_filtering(mac, enabled=(want == "study"), ip=dev.get("ip"))
             self._applied[mac] = want
+        self._throttle_tick(devices)
 
     def run(self):
         while True:
