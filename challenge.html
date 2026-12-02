@@ -1077,6 +1077,47 @@
         o.start(); o.stop(a.currentTime + dur);
       } catch (e) {}
     }
+    /* 附音高的滑音單音（可指定波形／延遲／起音），給打擊／金幣／大獎用 */
+    function sweep(o){
+      if (window.SND && !window.SND.on()) return;
+      var a = ac(); if (!a) return;
+      try {
+        var t0 = a.currentTime + (o.at || 0);
+        var osc = a.createOscillator(), g = a.createGain();
+        osc.type = o.type || 'sine';
+        osc.frequency.setValueAtTime(o.f1, t0);
+        if (o.f2 && o.f2 !== o.f1) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.f2), t0 + o.dur);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(o.gain == null ? 0.1 : o.gain, t0 + (o.attack || 0.006));
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + o.dur);
+        osc.connect(g); g.connect(a.destination);
+        osc.start(t0); osc.stop(t0 + o.dur + 0.02);
+      } catch (e) {}
+    }
+    /* 噪音（bandpass 可掃頻 + Q + 起音）：揮斬破空／打擊脆裂／彈珠金屬 */
+    function noiseBurst(o){
+      if (window.SND && !window.SND.on()) return;
+      var a = ac(); if (!a) return;
+      try {
+        var t0 = a.currentTime + (o.at || 0);
+        var dur = o.dur || 0.1, n = Math.floor(a.sampleRate * dur);
+        var buf = a.createBuffer(1, n, a.sampleRate);
+        var d = buf.getChannelData(0);
+        for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (o.decay == null ? (1 - i / n) : Math.exp(-i / (n * (o.decay || 0.3))));
+        var src = a.createBufferSource(); src.buffer = buf;
+        var f = a.createBiquadFilter();
+        f.type = o.type || 'bandpass';
+        f.frequency.setValueAtTime(o.f1 || 2000, t0);
+        if (o.f2 && o.f2 !== o.f1) f.frequency.exponentialRampToValueAtTime(Math.max(20, o.f2), t0 + dur);
+        if (o.q) f.Q.value = o.q;
+        var g = a.createGain();
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(o.gain == null ? 0.1 : o.gain, t0 + (o.attack || 0.004));
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        src.connect(f); f.connect(g); g.connect(a.destination);
+        src.start(t0); src.stop(t0 + dur + 0.02);
+      } catch (e) {}
+    }
     function sfxRight(n){
       /* 連對越多、音高越往上（半音級進），孩子聽得出「我越來越順」 */
       var s = Math.max(0, Math.min(7, (n || 0) | 0));
@@ -1093,10 +1134,44 @@
       setTimeout(function(){ beep(1568,.55,'sine',.09); }, 520);
     }
     function sfxTapS(){ beep(420,.05,'sine',.05); }
-    /* 戰鬥音效：揮擊（下滑）→ 命中（低頻撞擊）→ 爆破 */
-    function sfxSlash(){ beep(1200,.09,'sawtooth',.05); setTimeout(function(){ beep(700,.07,'sawtooth',.04); }, 55); }
-    function sfxHit(){ beep(110,.13,'square',.12); setTimeout(function(){ beep(70,.18,'sine',.1); }, 40); }
+    /* 戰鬥音效：揮擊（破空下滑）→ 命中（街頭霸王三層撞擊）→ 爆破 */
+    function sfxSlash(){ noiseBurst({ type: 'bandpass', f1: 2600, f2: 360, q: 1.4, dur: 0.18, gain: 0.36, attack: 0.015, decay: 0.30 }); }
+    function sfxHit(){
+      /* ① 低頻重擊（sine 150→42Hz，落地那一下的重量） */
+      sweep({ f1: 150, f2: 42, type: 'sine', dur: 0.18, gain: 0.9 });
+      /* ② 中頻衝擊（square 950→140Hz，拳頭到肉的「啪」） */
+      sweep({ f1: 950, f2: 140, type: 'square', dur: 0.12, gain: 0.4 });
+      /* ③ 高頻脆裂（1800Hz 以上噪音，街霸那種玻璃碎掉的尾音） */
+      noiseBurst({ type: 'highpass', f1: 1800, dur: 0.07, gain: 0.5, decay: 0.22 });
+    }
     function sfxBoom(){ beep(60,.35,'sawtooth',.14); setTimeout(function(){ beep(180,.25,'triangle',.08); }, 60); }
+    /* 結算大獎（賭場老虎機→彈珠機→馬利歐金幣雨→大獎收尾） */
+    function sfxReward(){
+      if (window.SND && !window.SND.on()) return;
+      var a = ac(); if (!a) return;
+      /* ① 老虎機旋轉 */
+      [523.25, 587.33, 659.25, 783.99, 987.77, 1174.66, 1567.98].forEach(function (f, i) {
+        sweep({ f1: f, type: 'sawtooth', dur: 0.05, gain: 0.12, at: i * 0.038 });
+      });
+      /* ② 彈珠機鋼珠 */
+      for (var i = 0; i < 14; i++) {
+        noiseBurst({ type: 'bandpass', f1: 3200 + Math.random() * 2600, q: 8, dur: 0.022, gain: 0.14, at: 0.18 + i * 0.03 });
+      }
+      /* ③ 馬利歐金幣雨 */
+      for (var j = 0; j < 16; j++) {
+        var t = 0.28 + j * 0.05;
+        sweep({ f1: 987.77, type: 'square', dur: 0.055, gain: 0.18, at: t });
+        sweep({ f1: 1318.51, type: 'square', dur: 0.09, gain: 0.14, at: t + 0.028 });
+        noiseBurst({ type: 'bandpass', f1: 5200, q: 8, dur: 0.018, gain: 0.08, at: t + 0.02 });
+      }
+      /* ④ 大獎收尾：重低音 + 和弦 + 高音 */
+      var end = 0.28 + 16 * 0.05;
+      sweep({ f1: 160, f2: 40, type: 'sine', dur: 0.46, gain: 0.32, at: end });
+      [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
+        sweep({ f1: f, type: 'square', dur: 0.32, gain: 0.16, at: end + 0.02 + i * 0.012 });
+      });
+      sweep({ f1: 2093, type: 'triangle', dur: 0.3, gain: 0.12, at: end + 0.05 });
+    }
 
     /* ── 題目：先內建 20 以內加減法；之後接真題庫只要換掉 makeQ() ── */
     /* ── 數學單元：跟課本進度對得上（全部本地生成，不接 GAS） ── */
@@ -2670,7 +2745,7 @@
         window.Juice.confetti(30, { x: window.innerWidth / 2, y: window.innerHeight * 0.44 });
         window.Juice.flash('rgba(255,240,180,.5)', 220);
       }
-      sfxLevel();
+      sfxReward();
     }
 
     /* 過關／過章的金幣爆量：從畫面中央噴一堆金幣飛進計分板 */
@@ -2717,7 +2792,7 @@
         window.Juice.flash('rgba(196,181,253,.55)', 260);
         window.Juice.banner('🎉 第 ' + ch + ' 章 完成', { ms: 2000 });
       }
-      sfxLevel();
+      sfxReward();
     }
 
     /* 測試鉤子（只對開發者帳號生效，不影響正常流程） */

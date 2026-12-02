@@ -73,6 +73,8 @@
     coin:   function () {
       tone({ f1: 988, type: 'square', dur: 0.06, gain: 0.06 });
       tone({ f1: 1319, type: 'square', dur: 0.10, gain: 0.055, at: 0.06 });
+      /* 馬利歐金幣的「鏗」金屬收尾（高頻脆裂） */
+      noise({ dur: 0.04, freq: 5000, hp: true, gain: 0.10 });
     },
     star:   function () {
       tone({ f1: 1568, type: 'sine', dur: 0.08, gain: 0.05 });
