@@ -2,7 +2,9 @@
    設計：
    - 音檔全部預先生成（edge-tts），放在 jsDelivr CDN，$0 流量、不佔 Pages。
    - 每題附「逐字時間碼」→ 讀到哪個字，哪個字變色（卡拉 OK）。
-   - 按了才讀；任何觸碰／換題／答題，立即停止（全站只有一個 <audio>）。
+   - 按了才讀；任何觸碰／換題／答題，立即停止（全站只有一個播放器）。
+   - 播放走 Web Audio（AudioBufferSourceNode）→ iPhone「靜音開關」靜音不掉題目語音；
+     Web Audio 不可用／抓取失敗時，才退回 <audio>（會受靜音開關影響，但至少能播）。
    對外：window.QAudio = { mount, play, stop, ready } */
 (function () {
   /* 主：jsDelivr（快、有邊緣快取）；備：raw.githubusercontent（jsDelivr 未收錄時救急） */
@@ -20,12 +22,54 @@
 
   var cache = {};        /* bucketKey -> { qid: {disp, clips} } */
   var loading = {};
-  var audio = new Audio();
+  var audio = new Audio();          /* fallback <audio>（iOS 靜音開關會靜音它） */
   audio.preload = 'auto';
-  var pre = new Audio();           /* 預抓下一段，避免粵→國之間停頓 */
+  var pre = new Audio();            /* 預抓下一段，避免粵→國之間停頓 */
   pre.preload = 'auto';
 
   var raf = null, ctx = null, playing = false, btnEl = null;
+
+  /* ── Web Audio（繞過 iOS 靜音開關：題目語音一定要聽得到）── */
+  var AC = null;
+  var buffers = {};                 /* url -> AudioBuffer */
+  var pending = {};                 /* url -> [cb] */
+  var curSrc = null;                /* 目前 BufferSource */
+  var startAt = 0;                  /* 目前 clip 的 AudioContext 起始時刻 */
+  var useWA = false;                /* 目前這 clip 是否走 Web Audio（false=fallback <audio>） */
+
+  function actx() {
+    if (AC) { if (AC.state === 'suspended') { try { AC.resume(); } catch (e) {} } return AC; }
+    var C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return null;
+    try { AC = new C(); } catch (e) { return null; }
+    return AC;
+  }
+
+  function loadBuffer(url, cb) {
+    if (buffers[url]) { cb(buffers[url]); return; }
+    if (pending[url]) { pending[url].push(cb); return; }
+    pending[url] = [cb];
+    try {
+      fetch(url, { mode: 'cors' }).then(function (r) {
+        if (!r.ok) throw new Error('http ' + r.status);
+        return r.arrayBuffer();
+      }).then(function (ab) {
+        var c = actx();
+        if (!c) throw new Error('no ac');
+        return new Promise(function (res, rej) { c.decodeAudioData(ab, res, rej); });
+      }).then(function (buf) {
+        buffers[url] = buf;
+        var q = pending[url]; delete pending[url];
+        (q || []).forEach(function (f) { f(buf); });
+      }).catch(function () {
+        var q = pending[url]; delete pending[url];
+        (q || []).forEach(function (f) { f(null); });
+      });
+    } catch (e) {
+      var q = pending[url]; delete pending[url];
+      (q || []).forEach(function (f) { f(null); });
+    }
+  }
 
   function bkey(level, subject) {
     var L = Number(level);
@@ -70,7 +114,9 @@
   }
 
   function stop() {
+    if (curSrc) { try { curSrc.onended = null; curSrc.stop(); } catch (e) {} curSrc = null; }
     try { audio.pause(); audio.currentTime = 0; } catch (e) { }
+    useWA = false;
     if (raf) { cancelAnimationFrame(raf); raf = null; }
     playing = false;
     if (btnEl) btnEl.classList.remove('playing');
@@ -92,12 +138,17 @@
     return { disp: disp, optStart: optStart };
   }
 
+  /* 目前 clip 的播放進度（毫秒）：Web Audio 走自己的時鐘，fallback 走 <audio> */
+  function nowMs() {
+    return useWA ? (AC ? (AC.currentTime - startAt) * 1000 : 0) : audio.currentTime * 1000;
+  }
+
   function paint(c) {
     var spans = ctx.spans, opts = ctx.opts, optStart = ctx.optStart;
     var marks = c.marks || [];
     function tick() {
       if (!playing) return;
-      var t = audio.currentTime * 1000;
+      var t = nowMs();
       var act = -1;
       for (var i = 0; i < marks.length; i++) {
         var mk = marks[i];
@@ -125,6 +176,11 @@
     raf = requestAnimationFrame(tick);
   }
 
+  function nextClip(clips, i) {
+    if (raf) { cancelAnimationFrame(raf); raf = null; }
+    setTimeout(function () { playSeq(clips, i); }, 260);
+  }
+
   function playSeq(clips, i) {
     i = i || 0;
     if (i >= clips.length) {
@@ -134,14 +190,40 @@
       return;
     }
     var c = clips[i];
+    var url = base + c.f;
+    loadBuffer(url, function (buf) {
+      if (!playing) return;                       /* 載入途中被停了 */
+      if (buf) playBuffer(buf, c, clips, i);
+      else playAudioFallback(c, clips, i);
+    });
+    if (clips[i + 1]) loadBuffer(base + clips[i + 1].f, function () {});
+  }
+
+  function playBuffer(buf, c, clips, i) {
+    var ac = actx();
+    if (!ac) { playAudioFallback(c, clips, i); return; }
+    if (curSrc) { try { curSrc.stop(); } catch (e) {} }
+    var src = ac.createBufferSource();
+    src.buffer = buf;
+    src.connect(ac.destination);
+    curSrc = src;
+    useWA = true;
+    startAt = ac.currentTime;
+    src.onended = function () {
+      if (curSrc === src) curSrc = null;
+      nextClip(clips, i + 1);
+    };
+    src.start();
+    paint(c);
+  }
+
+  function playAudioFallback(c, clips, i) {
+    useWA = false;
     audio.src = base + c.f;
     if (clips[i + 1]) { try { pre.src = base + clips[i + 1].f; pre.load(); } catch (e) { } }
     audio.play().catch(function () { });
     paint(c);
-    audio.onended = function () {
-      if (raf) { cancelAnimationFrame(raf); raf = null; }
-      setTimeout(function () { playSeq(clips, i + 1); }, 260);
-    };
+    audio.onended = function () { nextClip(clips, i + 1); };
   }
 
   function unmount() {

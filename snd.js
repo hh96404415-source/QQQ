@@ -144,6 +144,31 @@
     return bgmEl;
   }
 
+  /* ── iOS 音訊解鎖：第一次觸碰，把所有 AudioContext 都喚醒 ─────────
+     1. 建立/恢復一個臨時 Web Audio context，並播一段 0 音量的短音，
+        強制 iOS Safari 從 suspended → running（這是官方標準的 unlock 手法）。
+     2. 喚醒 Juice 的音效層（若有載入）。
+     3. 背景音樂（<audio>）照舊由上面的 unlock() 啟動。 */
+  function unlockAll() {
+    try {
+      var C = w.AudioContext || w.webkitAudioContext;
+      if (C) {
+        var c = new C();
+        if (c.state === 'suspended') { try { c.resume(); } catch (e) {} }
+        var o = c.createOscillator(), g = c.createGain();
+        g.gain.value = 0.0001;
+        o.connect(g); g.connect(c.destination);
+        o.start(0); try { o.stop(0.02); } catch (e) {}
+        setTimeout(function () { try { c.close(); } catch (e) {} }, 300);
+      }
+    } catch (e) {}
+    if (w.Juice && w.Juice.fx) { try { w.Juice.fx('unlock'); } catch (e) {} }
+    unlock();
+  }
+  ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
+    w.addEventListener(ev, unlockAll, { once: true, passive: true });
+  });
+
   // 音效開關改變時，跟著播/停背景音樂
   w.SND = { on: on, set: set, toggle: toggle, mount: mount, installStyles: installStyles,
             bgm: bgm, _onEnable: tryPlay, _bgmEl: function () { return bgmEl; } };

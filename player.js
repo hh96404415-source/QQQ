@@ -82,7 +82,8 @@
         name: b.name || b.id,
         nick: b.nick || b.name || b.id,
         emoji: b.emoji || '🐲',
-        tag: b.grade ? b.grade : ''
+        tag: b.grade ? b.grade : '',
+        family_id: b.family_id || 1
       };
     }
     var c = cur();
@@ -103,6 +104,7 @@
       nick: st.nick || st.name || '',
       emoji: st.emoji || '🐲',
       grade: st.grade || '',
+      family_id: st.family_id || 1,
       t: Date.now()
     }));
     devTopUp();

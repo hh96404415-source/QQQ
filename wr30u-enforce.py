@@ -37,6 +37,12 @@ import time
 import urllib.request
 import urllib.error
 
+# threading 是標準庫核心（python3-base 內含）；萬一精簡版缺了，綁定 server 就停用、執法不受影響
+try:
+    import threading
+except ImportError:
+    threading = None
+
 # 讓 print 即時進 logread（procd 下 stdout 非 tty、預設 block buffer 會卡住看不見）
 try:
     sys.stdout.reconfigure(line_buffering=True)
@@ -44,7 +50,7 @@ except Exception:
     pass
 
 # ---- 本檔版本（每次發布 bump；OTA 拿雲端 enforce_version 跟它比）----
-ENFORCE_VERSION = 11
+ENFORCE_VERSION = 12
 
 # ---- 預設值（無 /root/enforce-config.json 時的佔位；真實值只在 config.json）----
 _DEFAULTS = {
@@ -423,6 +429,116 @@ class Enforcer:
             self._nft_replace(TSRC6, s6)
             self._tsrc6 = s6
 
+
+# ---- 自助綁定：極簡 HTTP server（孩子前端 <img> beacon 打 GET /bind?code=XXXX）----
+BIND_PORT = 8080
+
+_1x1_GIF = (
+    b"GIF89a\x01\x00\x01\x00\x80\x00\x00\x00\x00\x00\xff\xff\xff"
+    b"!\xf9\x04\x01\x00\x00\x00\x00,\x00\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02D\x01\x00;"
+)
+
+
+def _send_gif(conn):
+    body = _1x1_GIF
+    head = (b"HTTP/1.1 200 OK\r\n"
+            b"Content-Type: image/gif\r\n"
+            b"Content-Length: " + str(len(body)).encode() + b"\r\n"
+            b"Cache-Control: no-store\r\n"
+            b"Access-Control-Allow-Origin: *\r\n"
+            b"Connection: close\r\n\r\n")
+    try:
+        conn.sendall(head + body)
+    except OSError:
+        pass
+
+
+def _lookup_mac(ip):
+    """IP -> MAC：先 /proc/net/arp，再 /tmp/dhcp.leases。"""
+    try:
+        with open("/proc/net/arp") as f:
+            for line in f:
+                p = line.split()
+                if len(p) >= 4 and p[0] == ip and p[3] != "00:00:00:00:00:00":
+                    return p[3].lower()
+    except OSError:
+        pass
+    try:
+        with open("/tmp/dhcp.leases") as f:
+            for line in f:
+                p = line.split()
+                if len(p) >= 4 and p[2] == ip:
+                    return p[1].lower()
+    except OSError:
+        pass
+    return ""
+
+
+def _gas_pair(code, mac):
+    """呼叫 GAS pair(code, mac) 把這台裝置綁到孩子帳號。"""
+    body = json.dumps({"action": "pair", "code": code, "mac": mac,
+                       "name": "孩子平板"}).encode("utf-8")
+    req = urllib.request.Request(GAS_URL, data=body,
+                                 headers={"Content-Type": "text/plain"}, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=10) as r:
+            return json.loads(r.read().decode("utf-8"))
+    except Exception as e:
+        return {"ok": False, "error": str(e)}
+
+
+def _bind_server():
+    """監聽 0.0.0.0:8080，處理 GET /bind?code=XXXX（被動混合內容 beacon，繞 HTTPS 限制）。"""
+    srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    try:
+        srv.bind(("0.0.0.0", BIND_PORT))
+    except OSError as e:
+        print("[bind] 綁定 %d 失敗: %s" % (BIND_PORT, e))
+        return
+    srv.listen(8)
+    srv.settimeout(30)
+    print("[bind] 自助綁定監聽 0.0.0.0:%d" % BIND_PORT)
+    while True:
+        try:
+            conn, addr = srv.accept()
+        except OSError:
+            continue
+        try:
+            conn.settimeout(5)
+            req = b""
+            while b"\r\n\r\n" not in req and len(req) < 4096:
+                chunk = conn.recv(1024)
+                if not chunk:
+                    break
+                req += chunk
+            first = (req.split(b"\r\n", 1)[0]).decode("utf-8", "replace") if req else ""
+            parts = first.split(" ")
+            path = parts[1] if len(parts) > 1 else ""
+            code = ""
+            if "?" in path:
+                for kv in path.split("?", 1)[1].split("&"):
+                    if kv.startswith("code="):
+                        code = kv[5:]
+            ip = addr[0]
+            mac = _lookup_mac(ip)
+            if code and mac:
+                r = _gas_pair(code, mac)
+                print("[bind] ip=%s mac=%s code=%s -> %s" % (ip, mac, code, r.get("ok")))
+            else:
+                print("[bind] 無法解析 ip=%s code=%s mac=%s" % (ip, code, mac))
+        except Exception as e:
+            print("[bind] 處理失敗:", e)
+        finally:
+            try:
+                _send_gif(conn)
+            except Exception:
+                pass
+            try:
+                conn.close()
+            except Exception:
+                pass
+
     # ---- 每秒執法 ----
     def enforce_once(self):
         if not self.schedule:
@@ -451,6 +567,12 @@ class Enforcer:
         _sh("uci set dhcp.lan.dhcpv6='disabled'")
         _sh("uci commit dhcp")
         _sh("/etc/init.d/odhcpd restart")
+        # 自助綁定 server（獨立 thread，不擋執法主迴圈）
+        if threading:
+            try:
+                threading.Thread(target=_bind_server, daemon=True).start()
+            except Exception as e:
+                print("[bind] 啟動失敗:", e)
         while True:
             now = time.time()
             if now - self.synced_at >= self.interval:

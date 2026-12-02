@@ -81,6 +81,7 @@
   <span class="chip">孩子 <b id="tKid">—</b></span>
   <span class="chip">金幣 <b id="tCoin">—</b></span>
   <span class="chip">使用中 <b id="tSess">—</b></span>
+  <span class="chip" title="前端發佈版本">v<b id="tVer">—</b></span>
   <span class="sp"></span>
   <button class="btn ghost" id="btnReload">重新整理</button>
   <button class="btn ghost" id="btnLock">鎖定</button>
@@ -272,6 +273,7 @@
 
   /* ── 載入 ── */
   function load(){
+    document.getElementById('tVer').textContent = window.__VER__ || '—';
     post('devOverview', null, function(err, d){
       if (err || !d || !d.ok){ say((d && d.error) || '讀取失敗', true); return; }
       DATA = d;

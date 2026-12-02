@@ -96,7 +96,7 @@
 
   .hidden{display:none !important}
 </style>
-</head>
+<script>window.__VER__="3.7.0";</script></head>
 <body>
 <div id="bg"></div>
 
@@ -111,6 +111,8 @@
       <span class="gd" id="hGrade"></span>
       <button class="go" id="hGo" type="button">開始玩 →</button>
       <button class="go2" id="hLogin" type="button" style="display:none">🔓 換成真的帳號登入</button>
+      <button class="go2" id="hBind" type="button">🔗 綁定這部機</button>
+      <span class="hint" id="hBindStat" style="color:#fbbf24;min-height:18px"></span>
       <span class="hint" id="hHint" style="margin-top:10px;font-size:12px;color:#64748b">這部機已經記住你，下次開頁不用再打數字</span>
     </div>
   </section>
@@ -304,11 +306,36 @@
     done({ id: 'demo_a', name: '陳小明', nick: '小明', emoji: '🐲', grade: '示範帳號' });
   }
 
+  /* ── 裝置自助綁定：配對碼 → 路由器 ARP 反查 MAC → GAS 綁帳號 ── */
+  var BIND_GATEWAYS = ['192.168.30.1', '192.168.31.1', '192.168.1.1'];
+  function fireBindBeacon(code) {
+    /* <img> beacon＝被動混合內容，HTTPS 頁打 HTTP 路由器不會被擋；router 反查來源 IP→MAC */
+    BIND_GATEWAYS.forEach(function (gw) {
+      var img = new Image();
+      img.src = 'http://' + gw + ':8080/bind?code=' + encodeURIComponent(code);
+    });
+  }
+  function bindDevice(st, onDone) {
+    if (!st || !/^\d+$/.test(String(st.id))) { if (onDone) onDone(); return; }
+    var body = { action: 'newPairCode', family_id: st.family_id || 1, user_id: st.id };
+    if (st.session) body.session = st.session;
+    else { try { body.session = localStorage.getItem('dsh_sess') || ''; } catch (e) {} }
+    post(body).then(function (r) {
+      if (r && r.ok && r.code) fireBindBeacon(r.code);
+      if (onDone) onDone();
+    }).catch(function () {
+      if (onDone) onDone();
+    });
+  }
+
   function done(st) {
     try { if (st && st.session) localStorage.setItem('dsh_sess', st.session); } catch (e) {}
     Player.bind(st);
     pushLogin(st);
-    location.href = 'community.html';
+    /* 自助綁定：拿配對碼＋發 beacon（路由器 ARP 反查 MAC 綁帳號），給 LAN 一點時間再跳轉 */
+    bindDevice(st, function () {
+      setTimeout(function () { location.href = 'community.html'; }, 500);
+    });
   }
 
   /* ── 已綁定：歡迎回來 ────────────────────────────────────── */
@@ -343,6 +370,25 @@
     }
     document.getElementById('hGo').addEventListener('click', function () {
       location.href = 'community.html';
+    });
+    /* 重新綁定這部機（換裝置／上次沒綁到時用） */
+    document.getElementById('hBind').addEventListener('click', function () {
+      var m = Player.meta();
+      if (!m || !/^\d+$/.test(String(m.id))) return;
+      var stat = document.getElementById('hBindStat');
+      stat.textContent = '綁定中…';
+      var body = { action: 'newPairCode', family_id: m.family_id || 1, user_id: m.id };
+      try { body.session = localStorage.getItem('dsh_sess') || ''; } catch (e) {}
+      post(body).then(function (r) {
+        if (r && r.ok && r.code) {
+          fireBindBeacon(r.code);
+          stat.textContent = '已送出綁定碼，請確認連著孩子的 WiFi（MonsterHotel）';
+        } else {
+          stat.textContent = (r && r.error) ? ('綁定失敗：' + r.error) : '綁定失敗，請再試';
+        }
+      }).catch(function () {
+        stat.textContent = '連不上，無法綁定。';
+      });
     });
   }
 
