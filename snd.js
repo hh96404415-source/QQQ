@@ -106,7 +106,7 @@
       bgmEl = document.createElement('audio');
       bgmEl.id = 'bgm';
       bgmEl.loop = false;          /* 自己處理 loop，才能每次都從 start 接 */
-      bgmEl.preload = 'auto';
+      bgmEl.preload = 'metadata';   /* 只載長度（fire loadedmetadata 供續播），不預載整首省流量 */
       bgmEl.volume = bgmVolume;
       bgmEl.setAttribute('playsinline', '');
       document.body.appendChild(bgmEl);
