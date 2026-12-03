@@ -76,6 +76,8 @@
   #petImg{scale:-1 1}
   #petImg.faceRight{scale:1 1}   /* 原圖本身就面向右的物種（火龍）不用翻 */
   #monImg{scale:1 1}    /* 怪物：使用者圈選「面向右邊就對」→ 不鏡像 */
+  /* 原圖面向右的怪物：翻向左，才會面向左邊的寵物（名單見 MON_FACE_RIGHT） */
+  #monImg.faceRight{scale:-1 1}
   #monster{width:150px;height:150px;font-size:92px;display:flex;align-items:center;justify-content:center;
     filter:drop-shadow(0 8px 12px rgba(0,0,0,.5))}
   #vs{font-size:22px;font-weight:900;color:#fbbf24;text-shadow:0 2px 8px rgba(0,0,0,.7);padding-bottom:64px}
@@ -3050,6 +3052,7 @@
         : (hue ? 'hue-rotate(' + hue + 'deg) saturate(1.18) brightness(1.04)' : '');
       monImg.style.display = '';
       monImg.classList.toggle('boss', s === 2);
+      monImg.classList.toggle('faceRight', !!MON_FACE_RIGHT[m.k]);
       /* 同一章三隻：第 1 隻 150、第 2 隻 164（看得出是更強的同一批）、BOSS 190（CSS） */
       if (s === 2) { monImg.style.width = ''; monImg.style.height = ''; }
       else { var _ms = (roundInChap === 2 ? 164 : 150) + 'px'; monImg.style.width = _ms; monImg.style.height = _ms; }
@@ -3150,6 +3153,9 @@
     /* 原圖面向右的物種：不鏡像（其餘一律鏡像成「面向右邊的怪物」） */
     /* 使用者逐張圈選「原圖就對」的物種（不鏡像）：火龍 鹿 海龜 雷鳥 雷貓 水藍鯨 */
     var ART_FACE_RIGHT = { fire_dragon: 1, forest_deer: 1, sea_turtle: 1, thunder_bird: 1, thunder_cat: 1, water_whale: 1 };
+    /* 怪物原圖「面向右」才需翻轉（放右邊要面向左邊的寵物）。
+       目前 36 隻全部面向左／正面，故為空；日後新增怪物若面向右，加一行 k:1 即自動翻正。 */
+    var MON_FACE_RIGHT = {};
     petImg.classList.toggle('faceRight', !!ART_FACE_RIGHT[petInfo.k]);
     /* 越長越大：同一隻寵物在高階時上場更有氣勢 */
     var PET_GROW = [0.80, 0.90, 1.0, 1.12, 1.24];
