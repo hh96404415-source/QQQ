@@ -523,7 +523,7 @@
   }
 </style>
 <link rel="stylesheet" href="fonts/theme.css">
-<script>window.__VER__="3.8.6";</script><style>*{touch-action:manipulation}</style></head>
+<script>window.__VER__="3.8.7";</script><style>*{touch-action:manipulation}</style></head>
 <body>
 <div id="app">
   <div id="topbar">
@@ -2138,6 +2138,17 @@
       qaRetry.push({ sid: sid, answers: batch, sent: sent, tries: 0 });
       pumpRetry();
     }
+    /* 結算時把「還沒湊滿 3 題」的殘留答案送出去：答錯會插隊，打完一隻時 qaLog 常剩 1-2 題
+       沒送，那些金幣就卡在本機、伺服器沒有 → 孩子回商店會看不到也買不了。 */
+    function flushRemoteLog() {
+      if (!qaOn() || !qaLog.length) return;
+      var batch = qaLog.splice(0, qaLog.length);
+      var sent = 0;
+      batch.forEach(function (b) { sent += (Number(b.earn) || 0); });
+      var sid = 'c' + Date.now() + '_' + qaCfg.uid + '_' + Math.random().toString(36).slice(2, 8);
+      qaRetry.push({ sid: sid, answers: batch, sent: sent, tries: 0 });
+      pumpRetry();
+    }
 
     /* 難度高的時候，把「a + b = ?」改寫成「a + __ = c」，數字不變但要想反過來 */
     /* 綜合：中 → 英 → 數 輪流，避免數學題獨大 */
@@ -3735,6 +3746,7 @@
         recordWin();
         SESSION.w++;
         flushLocalCoins();          /* 打贏先結清本地題的金幣 */
+        flushRemoteLog();           /* 打贏也把沒湊滿 3 題的遠端殘留送出（結算後金幣才馬上能用） */
         var isBossKill = (cur.s === 2);
         var winStars = WIN_STARS + (isBossKill ? 1 : 0);
         /* 新手路線：第一次打贏怪（dsh_route==='fight'）→ 額外送 +5⭐ +50💰，推進到「去商店」 */
