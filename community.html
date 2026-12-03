@@ -601,7 +601,7 @@
     filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
 </style>
 <link rel="stylesheet" href="fonts/theme.css">
-<script>window.__VER__="3.8.5";</script><style>*{touch-action:manipulation}</style></head>
+<script>window.__VER__="3.8.6";</script><style>*{touch-action:manipulation}</style></head>
 <body>
 <div id="app">
   <div id="farmPane">
@@ -1250,8 +1250,18 @@
         e.stopPropagation();
         b.disabled = true;
         b.textContent = '兌換中…';
+        /* 樂觀回饋：先扣本地金幣＋立即顯示成功，不等伺服器（GAS 要 1-3 秒） */
+        var cost = m * per;
+        var coinN = document.getElementById('shopCoinN');
+        if (shopCoins != null) shopCoins = Math.max(0, shopCoins - cost);
+        if (coinN) coinN.textContent = String(shopCoins == null ? '' : shopCoins);
+        if (window.Juice) { try { window.Juice.fx('coin'); window.Juice.fx('unlock'); } catch (er) {} }
+        if (tip) tip.textContent = '⏱ 換到 ' + m + ' 分鐘！';
         window.Wallet.redeem(m, function (err, d) {
           if (err || !d || !d.ok) {
+            /* 失敗：回滾本地金幣 */
+            if (shopCoins != null) shopCoins += cost;
+            if (coinN) coinN.textContent = String(shopCoins == null ? '' : shopCoins);
             b.disabled = false;
             b.textContent = '兌換';
             var msg = (d && d.error) || err || '兌換失敗';
@@ -1263,6 +1273,7 @@
             return;
           }
           shopCoins = (d.coins == null ? 0 : d.coins);
+          if (coinN) coinN.textContent = String(shopCoins);
           if (tip) tip.textContent = '✅ 換到 ' + d.minutes + ' 分鐘！已經開始倒數，左上角看得到。';
           window.Wallet.refresh();
           shopRender();
