@@ -50,8 +50,8 @@
     st.id = 'snd-css';
     st.textContent =
       '.sndBtn{appearance:none;border:1px solid rgba(255,255,255,.16);cursor:pointer;' +
-      'width:30px;height:30px;border-radius:999px;background:rgba(15,23,42,.72);color:#e2e8f0;' +
-      'font-size:14px;line-height:1;padding:0;display:inline-flex;align-items:center;' +
+      'width:40px;height:40px;border-radius:999px;background:rgba(15,23,42,.72);color:#e2e8f0;' +
+      'font-size:18px;line-height:1;padding:0;display:inline-flex;align-items:center;' +
       'justify-content:center;font-family:inherit;transition:transform .1s, opacity .15s;' +
       'backdrop-filter:blur(4px)}' +
       '.sndBtn:hover{transform:scale(1.08)}' +
