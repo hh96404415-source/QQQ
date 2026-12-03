@@ -94,18 +94,19 @@
       })(name, SAMPLE_URLS[name]);
     }
   }
-  function sample(name, gain) {
+  function sample(name, gain, rate) {
     if (!on()) return false;
     var c = actx(); if (!c) return false;
     var buf = samples[name];
     if (!buf) { loadSamples(); return false; }
     try {
       var src = c.createBufferSource(); src.buffer = buf;
+      if (rate && rate !== 1) src.playbackRate.value = rate;
       var g = c.createGain();
       g.gain.value = (gain == null ? 0.85 : gain);
       src.connect(g); g.connect(master);
       src.start(0);
-      duck(buf.duration * 1000);
+      duck(Math.max(300, buf.duration / (rate || 1)) * 1000);
     } catch (e) { return false; }
     return true;
   }
@@ -134,8 +135,8 @@
       tone({ f1: 2093, type: 'sine', dur: 0.10, gain: 0.04, at: 0.05 });
     },
     correct: function (o) {
-      if (sample('correct', 0.7)) return;
       var s = Math.min(7, (o && o.streak) ? o.streak : 0);
+      if (sample('correct', 0.7, Math.pow(2, s / 12))) return;
       var base = 523.25 * Math.pow(2, s / 12);
       [0, 4, 7].forEach(function (semi, i) {
         tone({ f1: base * Math.pow(2, semi / 12), type: 'triangle', dur: 0.12, gain: 0.075, at: i * 0.055 });
