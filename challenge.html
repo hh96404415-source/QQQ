@@ -1174,7 +1174,7 @@
       beep(880 * mul, .09, 'triangle', .10);
       setTimeout(function(){ beep(1320 * mul, .13, 'triangle', .07); }, 70);
     }
-    function sfxWrongS(){ beep(150,.18,'sawtooth',.08); }
+    function sfxWrongS(){ if (window.Juice && window.Juice.sample && window.Juice.sample('wrong', 0.6)) return; beep(150,.18,'sawtooth',.08); }
     function sfxWinS(){ [523,659,784,1047].forEach(function(f,i){ setTimeout(function(){ beep(f,.2,'triangle',.10); }, i*120); }); }
     /* 過關：上行五音 + 尾音長鳴 */
     function sfxLevel(){
@@ -1185,6 +1185,7 @@
     /* 戰鬥音效：揮擊（破空下滑）→ 命中（街頭霸王三層撞擊）→ 爆破 */
     function sfxSlash(){ noiseBurst({ type: 'bandpass', f1: 2600, f2: 360, q: 1.4, dur: 0.18, gain: 0.36, attack: 0.015, decay: 0.30 }); }
     function sfxHit(){
+      if (window.Juice && window.Juice.sample && window.Juice.sample('hit', 0.9)) return;
       /* ① 低頻重擊（sine 150→42Hz，落地那一下的重量） */
       sweep({ f1: 150, f2: 42, type: 'sine', dur: 0.18, gain: 0.9 });
       /* ② 中頻衝擊（square 950→140Hz，拳頭到肉的「啪」） */
@@ -1192,9 +1193,10 @@
       /* ③ 高頻脆裂（1800Hz 以上噪音，街霸那種玻璃碎掉的尾音） */
       noiseBurst({ type: 'highpass', f1: 1800, dur: 0.07, gain: 0.5, decay: 0.22 });
     }
-    function sfxBoom(){ beep(60,.35,'sawtooth',.14); setTimeout(function(){ beep(180,.25,'triangle',.08); }, 60); }
+    function sfxBoom(){ if (window.Juice && window.Juice.sample && window.Juice.sample('boom', 1.0)) return; beep(60,.35,'sawtooth',.14); setTimeout(function(){ beep(180,.25,'triangle',.08); }, 60); }
     /* 結算大獎（賭場老虎機→彈珠機→馬利歐金幣雨→大獎收尾） */
     function sfxReward(){
+      if (window.Juice && window.Juice.sample && window.Juice.sample('jackpot', 0.9)) return;
       if (window.SND && !window.SND.on()) return;
       var a = ac(); if (!a) return;
       /* ① 老虎機旋轉 */

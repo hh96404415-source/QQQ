@@ -67,10 +67,63 @@
     src.start(t0); src.stop(t0 + dur);
   }
 
+  /* ── 預錄 CC0 樣本（Kenney + wobbleboxx，授權見 CREDITS.md）──────────
+     樣本優先、合成音 fallback：樣本未載完／離線時，BANK 仍用合成音響。
+     Juice.sample('hit', 0.9) → 回 true 代表已用樣本播放（並幫 BGM 短暫 duck）。 */
+  var samples = {}, sampleLoading = {};
+  var SAMPLE_URLS = {
+    hit:     'sfx/sfx_hit.mp3',
+    boom:    'sfx/sfx_boom.mp3',
+    coin:    'sfx/sfx_coin.mp3',
+    correct: 'sfx/sfx_correct.mp3',
+    wrong:   'sfx/sfx_wrong.mp3',
+    jackpot: 'sfx/sfx_jackpot.mp3'
+  };
+  function loadSamples() {
+    var c = actx(); if (!c) return;
+    for (var name in SAMPLE_URLS) {
+      if (samples[name] || sampleLoading[name]) continue;
+      sampleLoading[name] = true;
+      (function (name, url) {
+        try {
+          fetch(url).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })
+            .then(function (ab) { return c.decodeAudioData(ab); })
+            .then(function (buf) { samples[name] = buf; })
+            .catch(function () { sampleLoading[name] = false; });
+        } catch (e) { sampleLoading[name] = false; }
+      })(name, SAMPLE_URLS[name]);
+    }
+  }
+  function sample(name, gain) {
+    if (!on()) return false;
+    var c = actx(); if (!c) return false;
+    var buf = samples[name];
+    if (!buf) { loadSamples(); return false; }
+    try {
+      var src = c.createBufferSource(); src.buffer = buf;
+      var g = c.createGain();
+      g.gain.value = (gain == null ? 0.85 : gain);
+      src.connect(g); g.connect(master);
+      src.start(0);
+      duck(buf.duration * 1000);
+    } catch (e) { return false; }
+    return true;
+  }
+  var duckT = null;
+  function duck(ms) {
+    var el = (w.SND && w.SND._bgmEl) ? w.SND._bgmEl() : null;
+    if (!el || el.paused) return;
+    var base = el.volume || 0.35;
+    el.volume = base * 0.5;                       /* -6dB */
+    if (duckT) clearTimeout(duckT);
+    duckT = setTimeout(function () { el.volume = base; }, ms || 600);
+  }
+
   var BANK = {
     click:  function () { tone({ f1: 660, f2: 720, type: 'sine', dur: 0.06, gain: 0.045 }); },
     tap:    function () { tone({ f1: 880, f2: 990, type: 'triangle', dur: 0.05, gain: 0.05 }); },
     coin:   function () {
+      if (sample('coin', 0.7)) return;
       tone({ f1: 988, type: 'square', dur: 0.06, gain: 0.06 });
       tone({ f1: 1319, type: 'square', dur: 0.10, gain: 0.055, at: 0.06 });
       /* 馬利歐金幣的「鏗」金屬收尾（高頻脆裂） */
@@ -81,6 +134,7 @@
       tone({ f1: 2093, type: 'sine', dur: 0.10, gain: 0.04, at: 0.05 });
     },
     correct: function (o) {
+      if (sample('correct', 0.7)) return;
       var s = Math.min(7, (o && o.streak) ? o.streak : 0);
       var base = 523.25 * Math.pow(2, s / 12);
       [0, 4, 7].forEach(function (semi, i) {
@@ -88,14 +142,17 @@
       });
     },
     wrong:  function () {
+      if (sample('wrong', 0.6)) return;
       tone({ f1: 220, f2: 120, type: 'square', dur: 0.20, gain: 0.06, filter: 900 });
       noise({ dur: 0.10, freq: 500, gain: 0.05 });
     },
     hit:    function () {
+      if (sample('hit', 0.9)) return;
       tone({ f1: 150, f2: 70, type: 'square', dur: 0.10, gain: 0.09, filter: 700 });
       noise({ dur: 0.08, freq: 2600, hp: true, gain: 0.06 });
     },
     boom:   function () {
+      if (sample('boom', 1.0)) return;
       tone({ f1: 70, f2: 38, type: 'sine', dur: 0.55, gain: 0.16 });
       noise({ dur: 0.35, freq: 800, gain: 0.10 });
     },
@@ -324,11 +381,11 @@
 
   /* 第一次觸碰解鎖 AudioContext */
   ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
-    w.addEventListener(ev, function () { actx(); }, { once: true, passive: true });
+    w.addEventListener(ev, function () { actx(); loadSamples(); }, { once: true, passive: true });
   });
 
   w.Juice = {
-    fx: fx, tone: tone, noise: noise,
+    fx: fx, tone: tone, noise: noise, sample: sample, loadSamples: loadSamples,
     flash: flash, slowmo: slowmo, banner: banner, confetti: confetti, bump: bump
   };
 })(window, document);
