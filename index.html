@@ -467,6 +467,32 @@
     });
   });
 })();
+
+/* ── 加到主畫面引導（PWA）────────────────────────── */
+(function () {
+  try {
+    if (localStorage.getItem('dsh_inst_hint')) return;
+    var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    if (standalone) return;
+    var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    var deferred = null;
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; });
+    setTimeout(function () {
+      var el = document.createElement('div');
+      el.id = 'instHint';
+      el.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:999;background:rgba(17,26,43,.97);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px 14px;color:#e2e8f0;font-size:13.5px;line-height:1.6;box-shadow:0 8px 30px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;font-family:inherit';
+      el.innerHTML = '<span id="instTxt" style="flex:1">📲 <b>加到主畫面</b>，玩起來更順、沒瀏覽器框。</span><button id="instDo" style="appearance:none;border:none;border-radius:9px;padding:7px 12px;font-size:13px;font-weight:900;background:linear-gradient(#fbbf24,#f59e0b);color:#1c1200;cursor:pointer;font-family:inherit">怎麼加</button><button id="instX" style="appearance:none;border:none;background:none;color:#64748b;font-size:18px;cursor:pointer;padding:0 4px;font-family:inherit">✕</button>';
+      document.body.appendChild(el);
+      document.getElementById('instX').addEventListener('click', function () { el.remove(); localStorage.setItem('dsh_inst_hint', '1'); });
+      document.getElementById('instDo').addEventListener('click', function () {
+        if (deferred) { deferred.prompt(); deferred = null; return; }
+        var t = document.getElementById('instTxt');
+        if (t) t.innerHTML = isIOS ? '① Safari 點下方「分享」⤴ ② 選「加到主畫面」③ 點「新增」' : '① 點瀏覽器選單 ⋮ ② 選「加到主畫面／安裝應用程式」';
+        this.style.display = 'none';
+      });
+    }, 2500);
+  } catch (e) { /* 不影響登入 */ }
+})();
 </script>
 </body>
 </html>

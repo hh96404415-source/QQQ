@@ -3148,6 +3148,8 @@
           var d = document.createElement('div');
           d.className = 'dexCell' + (has ? ' got' : '');
           var img = document.createElement('img');
+          img.loading = 'lazy';
+          img.decoding = 'async';
           img.src = 'monsters/' + m.k + '/0' + s + '.webp';
           img.alt = m.n[s - 1];
           /* 缺怪：名字藏成「???」，勾起好奇心 */
