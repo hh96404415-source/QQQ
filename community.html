@@ -601,7 +601,7 @@
     filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
 </style>
 <link rel="stylesheet" href="fonts/theme.css">
-<script>window.__VER__="3.8.0";</script><style>*{touch-action:manipulation}</style></head>
+<script>window.__VER__="3.8.4";</script><style>*{touch-action:manipulation}</style></head>
 <body>
 <div id="app">
   <div id="farmPane">
@@ -2645,7 +2645,7 @@
   /* 音效開關：貼在農場右上角 */
   if (window.SND) {
     window.SND.mount(farmArea, 'position:absolute;top:10px;right:10px;z-index:30;width:46px;height:46px;font-size:22px;border-radius:14px');
-    window.SND.bgm('prontera.mp3', 0.28, { start: 6.4 });
+    window.SND.bgm('bgm_farm.mp3', 0.28, { start: 0 });
   }
 
   /* 偶爾自己蹦一下（隨機 5–11 秒），讓農場看起來有生命 */
@@ -3058,5 +3058,6 @@ window.addEventListener('load', function () {
   }, true);
 })();
 </script>
+<div id="musicCredit" style="position:fixed;left:8px;bottom:6px;z-index:30;font-size:10px;line-height:1;color:rgba(255,255,255,.45);pointer-events:none;font-family:sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.5)">音樂：Kevin MacLeod《Magic Forest》《Monkeys Spinning Monkeys》CC BY 3.0 · incompetech.com</div>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script></body>
 </html>

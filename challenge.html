@@ -523,7 +523,7 @@
   }
 </style>
 <link rel="stylesheet" href="fonts/theme.css">
-<script>window.__VER__="3.8.0";</script><style>*{touch-action:manipulation}</style></head>
+<script>window.__VER__="3.8.4";</script><style>*{touch-action:manipulation}</style></head>
 <body>
 <div id="app">
   <div id="topbar">
@@ -3331,7 +3331,7 @@
         if (window.Player) window.Player.push();   /* 回社區前先存一次 */
       });
     })();
-    if (window.SND) { window.SND.mount(document.getElementById('topbar')); window.SND.bgm('fear.mp3', 0.30, { start: 0.3 }); }
+    if (window.SND) { window.SND.mount(document.getElementById('topbar')); window.SND.bgm('bgm_battle.mp3', 0.30, { start: 0 }); }
     if (window.Player) window.Player.mount(document.getElementById('topbar'));
     /* Time chip 已移除：金幣顯示在右側計分板 */
     setTimeout(function () {

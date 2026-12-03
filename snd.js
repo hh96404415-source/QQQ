@@ -61,12 +61,17 @@
   }
 
   /* ── 背景音樂 ──────────────────────────────────────────────
-     SND.bgm('fear.mp3', 0.35, { start: 6.4 })
+     SND.bgm('bgm_farm.mp3', 0.28, { start: 0 })
      · 瀏覽器不許自動播音，所以第一次使用者碰畫面/按鍵才開始播
      · 音效關掉時一併暫停；重新開啟會接回原本的進度
      · 切到別的頁籤（hidden）也暫停，回來再播
      · start：跳過前面的鋪陳（那些「空氣」），loop 時也從這裡接
      · 播放位置存在 sessionStorage，換頁（例如選完蛋重載）不會從頭播
+
+     曲目授權（詳見 CREDITS.md）：
+     · bgm_farm.mp3   = Kevin MacLeod《Magic Forest》 CC-BY 3.0（農場/社區/遊樂場）
+     · bgm_battle.mp3 = Kevin MacLeod《Monkeys Spinning Monkeys》 CC-BY 3.0（挑戰頁）
+     兩首均已重壓成 64kbps 單聲道以省流量。
      ────────────────────────────────────────────────────────── */
   var bgmEl = null, bgmWanted = false, bgmVolume = 0.35, unlocked = false;
   var bgmStart = 0, bgmSrc = '', bgmSaveT = null;
