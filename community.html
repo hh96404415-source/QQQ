@@ -156,6 +156,30 @@
     transition:background .2s,transform .12s}
   #bookBtn:hover{background:rgba(30,41,59,.95);transform:translateY(-1px)}
   #bookBtn:active{transform:scale(.94)}
+  #hwBtn{position:absolute;top:10px;right:242px;z-index:31;display:flex;align-items:center;
+    justify-content:center;width:46px;height:46px;border-radius:14px;font-size:24px;
+    background:rgba(15,23,42,.72);border:1px solid rgba(255,255,255,.16);cursor:pointer;
+    transition:background .2s,transform .12s;position:relative}
+  #hwBtn:hover{background:rgba(30,41,59,.95);transform:translateY(-1px)}
+  #hwBtn:active{transform:scale(.94)}
+  #hwDot{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;
+    background:#f59e0b;border:2px solid #0b1220;display:none}
+  #hwDot.on{display:block;animation:hwPulse 1.6s infinite}
+  @keyframes hwPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.6}}
+  #hwModal{position:fixed;inset:0;z-index:9800;display:flex;align-items:center;justify-content:center;padding:12px}
+  #hwModal.hidden{display:none}
+  .hwVeil{position:absolute;inset:0;background:rgba(2,6,23,.82);backdrop-filter:blur(3px)}
+  .hwStage{position:relative;width:min(720px,96vw);max-height:92vh;border-radius:18px;overflow:hidden;
+    background:#0f172a;border:1px solid rgba(255,255,255,.16);box-shadow:0 24px 60px rgba(0,0,0,.5);
+    display:flex;flex-direction:column}
+  #hwClose{position:absolute;top:10px;right:10px;z-index:3;width:40px;height:40px;border-radius:12px;
+    border:1px solid rgba(255,255,255,.18);background:rgba(15,23,42,.8);color:#e2e8f0;
+    font-size:18px;font-weight:900;cursor:pointer;font-family:inherit}
+  .hwTitle{color:#fbbf24;font-weight:900;font-size:20px;padding:14px 56px 12px 18px;text-shadow:0 2px 6px rgba(0,0,0,.55)}
+  .hwBody{flex:1;overflow:auto;padding:0 14px 14px;display:flex;align-items:flex-start;justify-content:center}
+  #hwImg{display:block;max-width:100%;max-height:calc(92vh - 70px);width:auto;height:auto;border-radius:12px;margin:0 auto}
+  .hwEmpty,.hwErr{color:#94a3b8;font-size:15px;padding:24px 0;text-align:center}
+  .hwErr{color:#fca5a5}
   #bookClose{position:absolute;top:10px;right:10px;z-index:2;width:40px;height:40px;border-radius:12px;
     border:1px solid rgba(255,255,255,.18);background:rgba(15,23,42,.8);color:#e2e8f0;
     font-size:18px;font-weight:900;cursor:pointer;font-family:inherit}
@@ -601,7 +625,7 @@
     filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
 </style>
 <link rel="stylesheet" href="fonts/theme.css">
-<script>window.__VER__="3.8.7";</script><style>*{touch-action:manipulation}</style></head>
+<script>window.__VER__="3.8.8";</script><style>*{touch-action:manipulation}</style></head>
 <body>
 <div id="app">
   <div id="farmPane">
@@ -614,6 +638,7 @@
       <a id="homeBtn" href="index.html" title="回登入頁">🏠</a>
       <button id="shopBtn" title="星星商店">🛒</button>
       <button id="bookBtn" title="孩子的手冊">📖</button>
+      <button id="hwBtn" title="今天的功課">📋<span id="hwDot"></span></button>
     </div>
     <div id="petBarWrap">
       <button id="petPrev" class="pbarNav" aria-label="上一頁">‹</button>
@@ -722,6 +747,20 @@
   <div class="hvCount" id="hvCount">⭐ 0</div>
   <div class="hvSub" id="hvSub"></div>
   <div class="hvHint">點一下繼續</div>
+</div>
+
+<!-- 今天的功課（家長/老師上傳，農場旁的 📋 點開） -->
+<div id="hwModal" class="hidden">
+  <div class="hwVeil" id="hwVeil"></div>
+  <div class="hwStage">
+    <button id="hwClose" title="關閉">✕</button>
+    <div class="hwTitle">📋 今天的功課</div>
+    <div class="hwBody">
+      <img id="hwImg" alt="今天的功課">
+      <div id="hwEmpty" class="hwEmpty">還沒有功課哦～</div>
+      <div id="hwErr" class="hwErr hidden">功課載入失敗，請稍後再試</div>
+    </div>
+  </div>
 </div>
 <script src="petlang.js"></script>
 <script src="snd.js"></script>
@@ -2725,6 +2764,52 @@
     window.Wallet.mount(farmArea);
     layoutHud();
   }
+
+  /* 📋 今天的功課：讀最新功課圖，農場旁的按鈕點開看 */
+  (function () {
+    var hwBtn = document.getElementById('hwBtn');
+    var hwDot = document.getElementById('hwDot');
+    var hwModal = document.getElementById('hwModal');
+    var hwImg = document.getElementById('hwImg');
+    var hwEmpty = document.getElementById('hwEmpty');
+    var hwErr = document.getElementById('hwErr');
+    var hwVeil = document.getElementById('hwVeil');
+    var hwClose = document.getElementById('hwClose');
+    var hasUrl = false;
+
+    function showImg(u) {
+      hasUrl = !!u;
+      hwBtn.style.display = '';
+      if (u) {
+        hwDot.classList.add('on');
+        hwImg.onload = function () { hwEmpty.style.display = 'none'; hwErr.classList.add('hidden'); hwImg.style.display = ''; };
+        hwImg.onerror = function () { hwImg.style.display = 'none'; hwEmpty.style.display = 'none'; hwErr.classList.remove('hidden'); };
+        hwImg.src = u;
+      } else {
+        hwDot.classList.remove('on');
+        hwImg.style.display = 'none';
+        hwErr.classList.add('hidden');
+        hwEmpty.style.display = '';
+      }
+    }
+    function open() { hwModal.classList.remove('hidden'); }
+    function close() { hwModal.classList.add('hidden'); }
+    if (hwBtn) hwBtn.addEventListener('click', open);
+    if (hwClose) hwClose.addEventListener('click', close);
+    if (hwVeil) hwVeil.addEventListener('click', close);
+
+    function load() {
+      if (!window.Wallet || !window.Wallet.homework) return;
+      window.Wallet.homework(function (err, d) {
+        if (err || !d) { hwBtn.style.display = 'none'; return; }
+        if (!d.enabled) { hwBtn.style.display = 'none'; return; }  /* 沒設功課網址 → 不顯示按鈕 */
+        showImg(d.url || null);
+      });
+    }
+    /* 開頁讀一次；每 5 分鐘重讀（URL 只在有新功課時才變） */
+    load();
+    setInterval(load, 300000);
+  })();
 
   /* 示範模式（未登入）提示：孩子沒登入就看不到金幣與時間倒數，引導回去登入 */
   if (window.Wallet && !window.Wallet.isReal()) {

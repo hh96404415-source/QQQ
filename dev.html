@@ -128,6 +128,17 @@
     </div>
     <div class="card">
       <div class="fhead">
+        <span class="fname">📋 功課頁圖片</span>
+        <span class="meta">貼上回傳「功課圖 URL」的端點（例：…/exec?fn=latestImgUrl）。孩子農場旁會顯示最新功課；留空＝關閉</span>
+      </div>
+      <div class="form" style="margin-top:8px">
+        <input id="hwUrl" placeholder="https://script.google.com/macros/s/…/exec?fn=latestImgUrl" style="flex:1;min-width:240px">
+        <button class="btn" id="btnSaveHw">儲存功課網址</button>
+      </div>
+      <div class="meta" id="hwUrlStat" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <div class="fhead">
         <span class="fname">📚 題庫同步（Firebase）</span>
         <span class="meta">把 Sheet 的題目打包寫進 Firebase；小朋友的平板只讀 Firebase，所以出題 0 延遲</span>
       </div>
@@ -562,8 +573,24 @@
         return '<div class="prow"><span class="k">' + esc(k) + '</span>' +
           '<input id="cfg_' + esc(k) + '" inputmode="numeric" value="' + esc(CFG[k]) + '"></div>';
       }).join('');
+      var hwInp = document.getElementById('hwUrl');
+      if (hwInp) hwInp.value = CFG.HOMEWORK_IMG_URL || '';
     });
   }
+  /* ── 功課頁圖片 ── */
+  var hwBtn = document.getElementById('btnSaveHw');
+  if (hwBtn) hwBtn.addEventListener('click', function(){
+    var v = (document.getElementById('hwUrl').value || '').trim();
+    var st = document.getElementById('hwUrlStat');
+    hwBtn.disabled = true; st.textContent = '儲存中…';
+    post('setHomeworkUrl', { url: v }, function(e, d){
+      hwBtn.disabled = false;
+      if (e || !d || !d.ok){ st.textContent = '失敗：' + (e ? (e.message || e) : (d && d.error) || '未知錯誤'); return; }
+      st.textContent = '已儲存' + (d.created ? '（新增）' : '（更新）') + (v ? '' : ' — 已關閉功課頁');
+      // 同步顯示目前值
+      loadCfg();
+    });
+  });
   document.getElementById('btnSaveCfg').addEventListener('click', function(){
     var btn = this; btn.disabled = true;
     var keys = NUMKEYS.slice();

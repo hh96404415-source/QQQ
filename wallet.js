@@ -83,6 +83,13 @@
     });
   }
 
+  function homework(cb) {
+    post({ action: 'getHomeworkImg' }, function (err, d) {
+      if (err) return cb(err);
+      cb(null, (d && d.ok) ? d : null);
+    });
+  }
+
   function fmt(sec) {
     sec = Math.max(0, Math.floor(sec));
     var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
@@ -174,6 +181,7 @@
     status: status,
     redeem: redeem,
     earnBatch: earnBatch,
+    homework: homework,
     refresh: refresh,
     mount: mount,
     uid: uid,
