@@ -174,7 +174,7 @@
   }
 </style>
 <link rel="stylesheet" href="fonts/theme.css">
-<script>window.__VER__="3.8.8";</script><style>*{touch-action:manipulation}</style></head>
+<style>*{touch-action:manipulation}</style></head>
 <body>
 <div id="bg"></div>
 
@@ -359,10 +359,10 @@
     var img = $('petImg');
     if (petInfo && petInfo.k) {
       var s = Math.max(0, Math.min(4, petInfo.s | 0));
-      img.src = 'pets/' + petInfo.k + '/0' + (s + 1) + '_' + STAGE_NAMES[s] + '.webp';
+      img.src = 'pets/' + petInfo.k + '/0' + (s + 1) + '_' + STAGE_NAMES[s] + '.webp' + '?v=' + (window.__VER__ || '3.8.9');
       img.alt = petInfo.n || '';
     } else {
-      img.src = 'pets/fire_dragon/02_幼獸.webp';
+      img.src = 'pets/fire_dragon/02_幼獸.webp' + '?v=' + (window.__VER__ || '3.8.9');
       img.alt = '火苗龍';
     }
   }

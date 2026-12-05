@@ -523,7 +523,7 @@
   }
 </style>
 <link rel="stylesheet" href="fonts/theme.css">
-<script>window.__VER__="3.8.8";</script><style>*{touch-action:manipulation}</style></head>
+<style>*{touch-action:manipulation}</style></head>
 <body>
 <div id="app">
   <div id="topbar">
@@ -3204,7 +3204,7 @@
       if (raw) { var o = JSON.parse(raw); if (o && o.k) petInfo = o; }
     } catch (e) {}
     if (!petInfo || petInfo.s === 0) petInfo = { k: 'fire_dragon', s: 1, n: '火苗龍', no: 1 };
-    petImg.src = 'pets/' + petInfo.k + '/0' + (petInfo.s + 1) + '_' + STAGE_NAMES[petInfo.s] + '.webp';
+    petImg.src = 'pets/' + petInfo.k + '/0' + (petInfo.s + 1) + '_' + STAGE_NAMES[petInfo.s] + '.webp' + '?v=' + (window.__VER__ || '3.8.9');
     /* 原圖面向右的物種：不鏡像（其餘一律鏡像成「面向右邊的怪物」） */
     /* 使用者逐張圈選「原圖就對」的物種（不鏡像）：火龍 鹿 海龜 雷鳥 雷貓 水藍鯨 */
     var ART_FACE_RIGHT = { fire_dragon: 1, forest_deer: 1, sea_turtle: 1, thunder_bird: 1, thunder_cat: 1, water_whale: 1 };

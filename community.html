@@ -625,7 +625,7 @@
     filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
 </style>
 <link rel="stylesheet" href="fonts/theme.css">
-<script>window.__VER__="3.8.8";</script><style>*{touch-action:manipulation}</style></head>
+<style>*{touch-action:manipulation}</style></head>
 <body>
 <div id="app">
   <div id="farmPane">
@@ -1556,8 +1556,10 @@
   function formImg(p, stage){
     var sp = SPECIES[p.species % SPECIES.length];
     var n = ('0' + (stage + 1)).slice(-2);
-    return 'pets/' + sp.id + '/' + n + '_' + STAGE_NAMES[stage] + '.webp';
+    return 'pets/' + sp.id + '/' + n + '_' + STAGE_NAMES[stage] + '.webp' + ART_V;
   }
+  /* 2026-12-06：寵物圖 AI 放大後改版 → 加版本查詢字串破快取 */
+  var ART_V = '?v=' + (window.__VER__ || '3.8.9');
   function formOf(p){
     var f = FORMS[p.stage];
     return {name:f.name, img:formImg(p, p.stage), next:f.next, pairs:f.pairs};
@@ -2446,7 +2448,7 @@
     pickBusy = true;
     sfxTap();
     var sp = SPECIES[spIdx];
-    document.getElementById('pickEgg').src = 'pets/' + sp.id + '/01_蛋.webp';
+    document.getElementById('pickEgg').src = 'pets/' + sp.id + '/01_蛋.webp' + '?v=' + (window.__VER__ || '3.8.9');
     document.getElementById('pickName').textContent = sp.names[0];
     document.getElementById('pickSub').textContent = sp.name + ' · 養到滿級是「' + sp.names[4] + '」';
     document.getElementById('pickMask').classList.remove('hidden');
@@ -2498,8 +2500,9 @@
     try { localStorage.setItem(PICK_KEY, JSON.stringify([a, b])); } catch(e){}
     sfxLevel();
     ov.classList.add('on');
-    document.getElementById('opEggA').src = 'pets/' + SPECIES[a].id + '/01_蛋.webp';
-    document.getElementById('opEggB').src = 'pets/' + SPECIES[b].id + '/01_蛋.webp';
+    var _av = '?v=' + (window.__VER__ || '3.8.9');
+    document.getElementById('opEggA').src = 'pets/' + SPECIES[a].id + '/01_蛋.webp' + _av;
+    document.getElementById('opEggB').src = 'pets/' + SPECIES[b].id + '/01_蛋.webp' + _av;
     document.getElementById('opNameA').textContent = SPECIES[a].names[0];
     document.getElementById('opNameB').textContent = SPECIES[b].names[0];
     openingConfetti();
