@@ -1,7 +1,8 @@
-/* 橫屏鎖（orient.js）— 本系統只支援橫放，不做直屏 UI。
-   1) 安裝成 App 後：由 manifest.webmanifest 的 "orientation": "landscape" 直接鎖方向。
-   2) 瀏覽器模式：這裡用一層全屏遮罩，直屏時顯示「請把手機橫放」，轉回橫屏自動消失。
-   （只用 (orientation:portrait) 判斷，iOS Safari 沒有 screen.orientation 也不會失準）*/
+/* 橫屏鎖（orient.js）— 孩子三頁只支援橫放，不做直屏 UI。
+   掛載頁面：community.html（寵物社區demo）、challenge.html（挑戰頁demo）、playground.html（遊樂場demo）。
+   登入頁／家長頁／開發者頁／寫字頁**不掛**（家長要在自己手機直屏看報告）。
+   瀏覽器模式下直屏時蓋一層全屏遮罩「請把手機橫放」，轉回橫屏自動消失。
+   用 (orientation: portrait) 判斷，iOS Safari 沒有 screen.orientation 也不會失準。*/
 (function () {
   'use strict';
   var W = window, D = document;
