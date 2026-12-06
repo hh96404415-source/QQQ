@@ -261,8 +261,8 @@
   #panel .pbar-fill{height:100%;width:0%;background:linear-gradient(90deg,#fbbf24,#f59e0b);
     border-radius:999px;transition:width .35s cubic-bezier(.4,0,.2,1)}
   #panel .ptxt{font-size:12px;font-weight:800;color:#fbbf24;margin-top:3px;text-align:center;min-height:15px}
-  /* 直向／窄螢幕：改成貼在寵物欄上方的橫向小卡，也不壓住寵物 */
-  @media (max-width:760px), (orientation:portrait){
+  /* 窄螢幕：改成貼在寵物欄上方的橫向小卡，也不壓住寵物 */
+  @media (max-width:760px){
     #panel{left:8px;right:8px;top:auto;bottom:8px;width:auto;padding:10px 12px 12px}
     #panel .name{font-size:16px}
     #panelBtns button{flex:1 1 calc(50% - 4px);padding:8px 4px;font-size:12.5px}
@@ -288,11 +288,8 @@
   #btnClose{background:#334155;color:#cbd5e1}
   .hidden{display:none!important}
 
-  @media (max-aspect-ratio: 3/4){
-    #app{flex-direction:column}
-    #farmPane{width:100%;height:100%}
-    #gamePane{width:100%;height:100%}
-  }
+  /* 直屏（高度 > 寬度）不再提供直向堆疊 UI：本系統只做橫屏，
+     直屏時由 orient.js 蓋上「請把手機橫放」遮罩。 */
 
   /* ── 反饋動畫 ── */
   .card{perspective:600px;background:transparent;animation:cardIn .32s cubic-bezier(.34,1.56,.64,1) both}
@@ -396,7 +393,7 @@
   #hudTop .dailyChip{position:static;display:flex;gap:8px;pointer-events:none}
   #hudTop .dailyChip .dt{font-size:15px;min-height:40px;padding:7px 13px;
     background:rgba(15,23,42,.78);border:1px solid rgba(255,255,255,.16);border-radius:999px}
-  @media (max-width:760px), (orientation:portrait){
+  @media (max-width:760px){
     #hudTop{top:64px;left:10px;max-width:calc(100% - 20px)}
   }
   /* 示範模式（未登入）提示：貼在頂部中央，不擋 HUD */
@@ -406,7 +403,7 @@
     background:rgba(120,53,15,.86);border:1px solid rgba(251,191,36,.55);color:#fde68a;
     box-shadow:0 4px 16px rgba(0,0,0,.35)}
   #demoBar a{color:#fef3c7;text-decoration:underline}
-  @media (max-width:760px), (orientation:portrait){
+  @media (max-width:760px){
     #demoBar{top:118px;max-width:calc(100% - 20px);font-size:12px}
   }
   #homeBtn{position:absolute;top:10px;right:68px;z-index:31;display:flex;align-items:center;
@@ -625,7 +622,7 @@
     filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
 </style>
 <link rel="stylesheet" href="fonts/theme.css">
-<script>window.__VER__="3.9.0";</script><style>*{touch-action:manipulation}</style></head>
+<script>window.__VER__="3.9.1";</script><style>*{touch-action:manipulation}</style></head>
 <body>
 <div id="app">
   <div id="farmPane">
@@ -3158,5 +3155,6 @@ window.addEventListener('load', function () {
 })();
 </script>
 <div id="musicCredit" style="position:fixed;left:8px;bottom:6px;z-index:30;font-size:10px;line-height:1;color:rgba(255,255,255,.45);pointer-events:none;font-family:sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.5)">音樂：Kevin MacLeod《Magic Forest》《Monkeys Spinning Monkeys》CC BY 3.0 · incompetech.com</div>
+<script src="orient.js"></script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script></body>
 </html>

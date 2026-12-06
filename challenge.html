@@ -487,10 +487,10 @@
   #chapClear .scStars{font-size:30px;margin:10px 0 6px;letter-spacing:6px}
   #chapClear .scSub{font-size:15px;font-weight:800;color:#c7d2fe}
 
-  /* 窄螢幕／直向：手寫板不再佔一半寬，改成下方一條（寫字題還是畫得到） */
-  @media (max-width:880px), (orientation:portrait){
+  /* 窄螢幕（橫屏但機身窄）：手寫板不再佔一半寬，改成下方一條（寫字題還是畫得到） */
+  @media (max-width:880px){
     #main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
-    /* 直向：手寫板放在最下面，寫字區固定 150px 高（不要被壓成一條線） */
+    /* 窄螢幕：手寫板放在最下面，寫字區固定 150px 高（不要被壓成一條線） */
     #padPane{height:auto;flex:none}
     #padBody{height:150px;flex:none}
     #padHint{font-size:13px}
@@ -523,7 +523,7 @@
   }
 </style>
 <link rel="stylesheet" href="fonts/theme.css">
-<script>window.__VER__="3.9.0";</script><style>*{touch-action:manipulation}</style></head>
+<script>window.__VER__="3.9.1";</script><style>*{touch-action:manipulation}</style></head>
 <body>
 <div id="app">
   <div id="topbar">
@@ -3982,5 +3982,6 @@ window.addEventListener('load', function () {
   }, true);
 })();
 </script>
+<script src="orient.js"></script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script></body>
 </html>
