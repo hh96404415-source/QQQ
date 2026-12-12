@@ -13,23 +13,43 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.92em%22 font-size=%2292%22%3E%F0%9F%90%B2%3C/text%3E%3C/svg%3E">
 <script>
-/* 出錯不要只給一片空白：把錯誤顯示在畫面上（家長截圖就能回報）。不自動清資料。 */
+/* 出錯不要只給一片空白：把錯誤顯示在畫面上（家長截圖就能回報）。不自動清資料。
+   2026-12-12：iPad 回報「Script error. @ 行??」——Safari 對跨來源/舊快取腳本只給這一句，
+   位置永遠是 0。所以這一條加上版本號＋UA＋「重新載入」鍵，至少孩子自己按一下就回來。 */
 (function () {
+  var n = 0;
+  function ver() { return window.__VER__ || 'dev'; }
   function bar(msg) {
     try {
+      n++;
       var d = document.getElementById('__errBar');
       if (!d) {
         d = document.createElement('div');
         d.id = '__errBar';
         d.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99999;background:#7f1d1d;color:#fff;' +
           'font:13px/1.6 system-ui;padding:10px 14px;white-space:pre-wrap;box-shadow:0 4px 18px rgba(0,0,0,.45)';
+        d.innerHTML = '<div id="__errMsg"></div>' +
+          '<div id="__errMeta" style="opacity:.62;font-size:11px;margin-top:4px"></div>' +
+          '<button id="__errGo" type="button" style="margin-top:8px;appearance:none;border:0;border-radius:9px;' +
+          'padding:7px 12px;font:inherit;font-weight:900;background:#fbbf24;color:#1c1200">🔄 重新載入</button>';
         (document.body || document.documentElement).appendChild(d);
+        document.getElementById('__errGo').addEventListener('click', function () { location.reload(); });
       }
-      d.textContent = '⚠ 這一頁出錯了，請把這一行截圖給家長／工程師：\n' + msg;
+      document.getElementById('__errMsg').textContent =
+        '⚠ 這一頁出錯了，請把這一段截圖給家長／工程師：\n' + msg + (n > 1 ? '（畫面上第 ' + n + ' 個錯誤）' : '');
+      document.getElementById('__errMeta').textContent =
+        'v' + ver() + ' · ' + String(navigator.userAgent || '').slice(0, 90);
     } catch (e) {}
   }
+  function explain(m) {
+    if (/^Script error/i.test(m)) {
+      return m + '\n（瀏覽器把出錯位置藏起來了，多半是快取到舊版檔。先按下面「重新載入」；再不行就關掉這個分頁重開。）';
+    }
+    return m;
+  }
   window.addEventListener('error', function (e) {
-    bar((e.message || '未知錯誤') + ' @ 行' + (e.lineno || '?') + ':' + (e.colno || '?'));
+    bar(explain((e.message || '未知錯誤') + ' @ 行' + (e.lineno || '?') + ':' + (e.colno || '?'))
+        + (e.filename ? '\n' + String(e.filename).slice(-70) : ''));
   });
   window.addEventListener('unhandledrejection', function (e) {
     var r = e && e.reason;
@@ -622,7 +642,7 @@
     filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
 </style>
 <link rel="stylesheet" href="fonts/theme.css">
-<script>window.__VER__="3.9.2";</script><style>*{touch-action:manipulation}</style></head>
+<script>window.__VER__="3.9.3";</script><style>*{touch-action:manipulation}</style></head>
 <body>
 <div id="app">
   <div id="farmPane">
@@ -1553,10 +1573,11 @@
   function formImg(p, stage){
     var sp = SPECIES[p.species % SPECIES.length];
     var n = ('0' + (stage + 1)).slice(-2);
-    return 'pets/' + sp.id + '/' + n + '_' + STAGE_NAMES[stage] + '.webp' + ART_V;
+    /* 2026-12-12：原本這裡接一個 var ART_V，但宣告在下面第 1551 行 ——
+       早一步呼叫（選蛋畫面把 11 隻蛋一次列出來）時 ART_V 還是 undefined，
+       圖就變成 xxx.webpundefined → 11 個 404、蛋全部空白。改成當場組字串。 */
+    return 'pets/' + sp.id + '/' + n + '_' + STAGE_NAMES[stage] + '.webp' + '?v=' + (window.__VER__ || '3.9.2');
   }
-  /* 2026-12-06：寵物圖 AI 放大後改版 → 加版本查詢字串破快取 */
-  var ART_V = '?v=' + (window.__VER__ || '3.8.9');
   function formOf(p){
     var f = FORMS[p.stage];
     return {name:f.name, img:formImg(p, p.stage), next:f.next, pairs:f.pairs};

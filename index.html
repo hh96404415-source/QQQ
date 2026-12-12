@@ -125,7 +125,7 @@
 
   .hidden{display:none !important}
 </style>
-<script>window.__VER__="3.9.2";</script><style>*{touch-action:manipulation}</style></head>
+<script>window.__VER__="3.9.3";</script><style>*{touch-action:manipulation}</style></head>
 <body>
 <div id="bg"></div>
 
@@ -142,7 +142,7 @@
       <button class="go2" id="hLogin" type="button" style="display:none">🔓 換成真的帳號登入</button>
       <button class="go2" id="hBind" type="button">🔗 綁定這部機</button>
       <span class="hint" id="hBindStat" style="color:#fbbf24;min-height:18px"></span>
-      <span class="hint" id="hHint" style="margin-top:10px;font-size:12px;color:#64748b">這部機已經記住你，下次開頁不用再打數字</span>
+      <span class="hint" id="hHint" style="margin-top:10px;font-size:12px;color:#64748b">這部機已經記住你：點上面的「三 問」或「開始玩 →」都可以直接進去</span>
     </div>
   </section>
 
@@ -161,8 +161,9 @@
 <div id="ubMask" class="hidden">
   <div id="ubBox">
     <h3>解除這部機的綁定？</h3>
-    <p>解除之後要重新輸入 6 位數字才能玩。小朋友的星星、寵物不會被刪。</p>
-    <input id="ubCode" type="tel" inputmode="numeric" maxlength="6" placeholder="再打一次 6 位數">
+    <p>解除之後要重新輸入 6 位數字才能玩。小朋友的星星、寵物不會被刪。<br>
+       忘記小朋友的數字，可以打<b>家長解綁碼</b>。</p>
+    <input id="ubCode" type="tel" inputmode="numeric" maxlength="6" placeholder="小朋友的 6 位數字／家長解綁碼">
     <div class="err" id="ubErr" style="margin-top:8px"></div>
     <div class="row">
       <button class="btn" id="ubCancel" type="button">取消</button>
@@ -187,6 +188,7 @@
   var busy = false;
   var failCount = 0;
   var netFail = false;
+  var UNBIND_CODE = '999999';   /* 家長解綁碼（寫在使用說明的同一個常數，不要散落） */
 
   /* ── GAS 連線設定：優先用挑戰頁那組 ─────────────────────── */
   function gasCfg() {
@@ -431,19 +433,30 @@
   /* ── 家長：長按「三 問」3 秒 → 解除綁定 ─────────────────── */
   var brand = document.getElementById('brand');
   var holdTimer = null;
+  var held = false;            /* 剛剛是「長按」還是「點一下」 */
+  function enterGame() { location.href = 'community.html'; }
   function startHold() {
+    held = false;
     if (!Player.bound()) return;
     holdTimer = setTimeout(function () {
+      held = true;
       document.getElementById('ubMask').classList.remove('hidden');
       document.getElementById('ubCode').value = '';
       document.getElementById('ubErr').textContent = '';
     }, 2500);
   }
-  function endHold() { clearTimeout(holdTimer); }
+  function endHold() { clearTimeout(holdTimer); holdTimer = null; }
   brand.addEventListener('pointerdown', startHold);
   brand.addEventListener('pointerup', endHold);
   brand.addEventListener('pointerleave', endHold);
   brand.addEventListener('pointercancel', endHold);
+  /* 孩子習慣點最上面的「三 問」：已綁定就直接進遊戲（長按 2.5 秒才是家長解綁）。
+     2026-12-12：iPad 上小孩一直點標題以為是開始鍵，點不到就卡住 → 直接把標題當進入鍵。 */
+  brand.addEventListener('click', function () {
+    if (held) { held = false; return; }
+    if (Player.bound()) enterGame();
+  });
+  brand.style.cursor = 'pointer';
 
   document.getElementById('ubCancel').addEventListener('click', function () {
     document.getElementById('ubMask').classList.add('hidden');
@@ -452,6 +465,8 @@
     var code = (document.getElementById('ubCode').value || '').trim();
     var ubErr = document.getElementById('ubErr');
     if (!/^\d{6}$/.test(code)) { ubErr.textContent = '要 6 位數字'; return; }
+    /* 家長解綁碼：不用連網、也不用記住小朋友的 PIN（換人／打錯 PIN 時的唯一後路） */
+    if (code === UNBIND_CODE) { Player.unbind(); location.reload(); return; }
     ubErr.textContent = '核對中…';
     post({ action: 'login', pin: code }).then(function (r) {
       var m = Player.meta();
