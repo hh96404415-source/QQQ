@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>成績分析 · 三問解鎖</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1220">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="三問">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.92em%22 font-size=%2292%22%3E%F0%9F%90%B2%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts/theme.css?v=3.9.8">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#060a11;color:#e8eefc;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  #wrap{max-width:980px;margin:0 auto;padding:14px 14px 60px}
+  .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  #homeBtn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;font-weight:900;
+    padding:9px 14px;border-radius:999px;cursor:pointer;text-decoration:none;
+    background:rgba(255,255,255,.07);color:#cbd5e1;border:1px solid rgba(255,255,255,.14)}
+  #title{font-size:19px;font-weight:900;color:#f8fafc;letter-spacing:.5px}
+  #who{font-size:13px;font-weight:800;color:#93a4c0;margin-left:auto;text-align:right;line-height:1.5}
+
+  .card{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);
+    border-radius:18px;padding:16px 16px 14px;margin-bottom:13px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .kicker{font-size:11.5px;font-weight:900;letter-spacing:1.6px;color:#7dd3fc;margin-bottom:7px;text-transform:uppercase}
+  .card h2{margin:0 0 12px;font-size:16px;font-weight:900;color:#f8fafc}
+  .sub{font-size:12.5px;font-weight:800;color:#7f8ea8}
+  .why{font-size:13.5px;font-weight:800;color:#94a3b8;line-height:1.75}
+
+  /* 綜合評級 */
+  #gradeCard{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center}
+  #gradeBig{width:96px;height:96px;border-radius:20px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;font-size:38px;font-weight:900;
+    border:2px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05)}
+  #gradeBig small{font-size:11px;font-weight:900;letter-spacing:1px;color:#cbd5e1;margin-top:2px}
+  #gradeWord{font-size:17px;font-weight:900;line-height:1.5;color:#fde68a}
+  #gradeWhy{font-size:13.5px;font-weight:800;color:#b6c2d6;line-height:1.8;margin-top:6px}
+
+  /* 數字格 */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:9px}
+  .stat{background:rgba(8,13,24,.55);border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:10px 12px}
+  .stat .k{font-size:11.5px;font-weight:900;color:#8fa1bd;margin-bottom:4px}
+  .stat .v{font-size:19px;font-weight:900;color:#f8fafc}
+  .stat .v small{font-size:11.5px;color:#94a3b8;font-weight:800}
+  .stat .t{font-size:11.5px;font-weight:800;color:#7f8ea8;margin-top:3px}
+
+  /* 條 */
+  .bar{height:9px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;margin-top:6px}
+  .bar > i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#38bdf8,#22c55e)}
+  .bar > i.warn{background:linear-gradient(90deg,#fbbf24,#f97316)}
+  .bar > i.bad{background:linear-gradient(90deg,#f87171,#dc2626)}
+  .row{display:flex;align-items:baseline;gap:9px;margin-bottom:11px}
+  .row .nm{font-size:13.5px;font-weight:900;color:#e2e8f0;min-width:72px}
+  .row .num{font-size:12.5px;font-weight:900;color:#fde68a;margin-left:auto}
+
+  /* 技能表 */
+  .skTable{width:100%;border-collapse:collapse;font-size:13px}
+  .skTable th{font-size:11.5px;font-weight:900;color:#8fa1bd;text-align:left;padding:6px 6px;border-bottom:1px solid rgba(255,255,255,.1)}
+  .skTable td{padding:7px 6px;border-bottom:1px solid rgba(255,255,255,.05);font-weight:800;color:#dbe4f3}
+  .skTable td.r{text-align:right;font-variant-numeric:tabular-nums}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:99px;margin-right:5px;vertical-align:middle}
+  .dGood{background:#22c55e}.dMid{background:#fbbf24}.dBad{background:#ef4444}
+
+  /* 每日軌跡 */
+  #days{display:flex;align-items:flex-end;gap:5px;height:96px;margin-top:4px}
+  .day{flex:1 1 0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;min-width:0}
+  .day .col{width:100%;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#38bdf8,#1d4ed8);min-height:2px}
+  .day .col.empty{background:rgba(255,255,255,.08)}
+  .day .lb{font-size:9.5px;font-weight:800;color:#64748b;white-space:nowrap}
+  .day .pc{font-size:10px;font-weight:900;color:#93c5fd}
+
+  /* 紀錄表 */
+  #log{border-collapse:collapse;width:100%;font-size:12.5px}
+  #log th{position:sticky;top:0;background:#0b1220;font-size:11.5px;font-weight:900;color:#8fa1bd;
+    text-align:left;padding:7px 6px;border-bottom:1px solid rgba(255,255,255,.12)}
+  #log td{padding:6px 6px;border-bottom:1px solid rgba(255,255,255,.05);font-weight:800;color:#dbe4f3;
+    font-variant-numeric:tabular-nums}
+  #logWrap{max-height:420px;overflow:auto;border-radius:12px;border:1px solid rgba(255,255,255,.07)}
+  .ok1{color:#86efac}.ok2{color:#fde68a}.ok3{color:#fdba74}.no{color:#fca5a5}
+
+  .honest{font-size:12.5px;font-weight:800;color:#8fa1bd;line-height:1.85;margin-top:10px}
+  .btn{display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:13.5px;font-weight:900;
+    padding:11px 16px;border-radius:12px;cursor:pointer;text-decoration:none;
+    background:linear-gradient(#38bdf8,#0284c7);color:#04202f;border:none}
+  .btn.ghost{background:rgba(255,255,255,.07);color:#cbd5e1;border:1px solid rgba(255,255,255,.14)}
+  @media (max-width:560px){
+    #gradeCard{grid-template-columns:72px 1fr}
+    #gradeBig{width:72px;height:72px;font-size:30px}
+    .stats{grid-template-columns:repeat(2,1fr)}
+  }
+</style>
+<script>window.__VER__="3.9.8";</script><style>*{touch-action:manipulation}</style></head>
+<body>
+<div id="wrap">
+  <div class="top">
+    <a id="homeBtn" href="parent.html">← 家長頁</a>
+    <div id="title">📈 成績分析</div>
+    <div id="who"></div>
+  </div>
+
+  <div id="body">
+    <section class="card"><div class="why" id="boot">讀取中…（如果停在這，先回家長頁輸入 PIN）</div></section>
+  </div>
+</div>
+
+<script src="parent-admin.js?v=3.9.8"></script>
+<script>
+'use strict';
+var ITEMS = [], CFG = {}, NAME = '', LEVELTXT = '';
+var PARAMS = (function(){
+  var o = {};
+  location.search.replace(/^\?/, '').split('&').forEach(function(kv){
+    if (!kv) return;
+    var p = kv.split('=');
+    o[decodeURIComponent(p[0])] = decodeURIComponent((p[1] || '').replace(/\+/g, ' '));
+  });
+  return o;
+})();
+
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function num(v, d){ var x = Number(v); return isFinite(x) ? x : (d || 0); }
+function pct(x){ return Math.round(x * 100); }
+function secs(v){
+  v = num(v);
+  if (v < 60) return v.toFixed(v < 10 ? 1 : 0) + ' 秒';
+  var m = Math.floor(v / 60), s = Math.round(v % 60);
+  return m + ' 分' + (s ? ' ' + s + ' 秒' : '');
+}
+function dayKey(ms){
+  try{
+    return new Date(ms).toLocaleDateString('sv-SE', { timeZone: 'Asia/Hong_Kong' });
+  }catch(e){ return ''; }
+}
+function hhmm(ms){
+  try{
+    var d = new Date(ms);
+    return d.toLocaleString('sv-SE', { timeZone: 'Asia/Hong_Kong', hour12: false }).slice(5, 16);
+  }catch(e){ return ''; }
+}
+
+/* ── 核心統計 ───────────────────────────────────────────── */
+function analyze(items){
+  var a = {
+    n: 0, firstOk: 0, ok: 0, secSum: 0, careless: 0, fastWrong: 0, wrong: 0,
+    voice: 0, away: 0, t1: 0, t2: 0, t3: 0, longest: 0, streak: 0,
+    subj: {}, skills: {}, days: {}
+  };
+  items.forEach(function(it){
+    var sec = num(it.sec), tries = Math.max(1, num(it.tries, 1));
+    var ok = !!it.correct, first = !!it.first;
+    a.n++; a.secSum += sec;
+    if (ok) a.ok++;
+    if (ok && first){ a.firstOk++; a.t1++; } else if (ok){ if (tries <= 2) a.t2++; else a.t3++; } else a.wrong++;
+    if (!first && ok && tries <= 2) a.careless++;
+    if (!ok && sec < 3) a.fastWrong++;
+    if (it.voice) a.voice++;
+    a.away += num(it.away);
+    if (ok){ a.streak++; if (a.streak > a.longest) a.longest = a.streak; } else a.streak = 0;
+
+    var s = (it.subject || '其他'), sk = (it.skill || (s + '.?'));
+    if (!a.subj[s]) a.subj[s] = { n: 0, firstOk: 0, ok: 0, sec: 0, wrong: 0 };
+    var S = a.subj[s]; S.n++; S.sec += sec; if (ok) S.ok++; if (ok && first) S.firstOk++; if (!ok) S.wrong++;
+
+    if (!a.skills[sk]) a.skills[sk] = { n: 0, firstOk: 0, ok: 0, sec: 0, wrong: 0, subj: s };
+    var K = a.skills[sk]; K.n++; K.sec += sec; if (ok) K.ok++; if (ok && first) K.firstOk++; if (!ok) K.wrong++;
+
+    var dk = dayKey(num(it.t));
+    if (dk){
+      if (!a.days[dk]) a.days[dk] = { n: 0, firstOk: 0, sec: 0 };
+      a.days[dk].n++; a.days[dk].sec += sec; if (ok && first) a.days[dk].firstOk++;
+    }
+  });
+  a.firstRate = a.n ? a.firstOk / a.n : 0;
+  a.okRate = a.n ? a.ok / a.n : 0;
+  a.avgSec = a.n ? a.secSum / a.n : 0;
+  a.noiseRate = a.n ? (a.careless + a.fastWrong) / a.n : 0;
+  return a;
+}
+function tier(rate){
+  if (rate >= 0.85) return { t: '穩定達標', c: 'good', cls: 'dGood' };
+  if (rate >= 0.70) return { t: '接近達標', c: 'mid', cls: 'dMid' };
+  if (rate >= 0.55) return { t: '需要鞏固', c: 'bad', cls: 'dBad' };
+  return { t: '基礎未穩', c: 'bad', cls: 'dBad' };
+}
+function gradeOf(a){
+  if (!a.n) return { g: '—', word: '還沒有作答紀錄', why: '' };
+  var pace = a.avgSec <= 8 ? 100 : Math.max(0, 100 * 8 / Math.max(1, a.avgSec));
+  var clean = Math.max(0, 100 - pct(a.noiseRate));
+  var score = pct(a.firstRate) * 0.7 + pace * 0.15 + clean * 0.15;
+  var g = score >= 85 ? 'A' : score >= 75 ? 'B' : score >= 65 ? 'C' : 'D';
+  var word = g === 'A' ? '掌握得很好，可以加深加難'
+           : g === 'B' ? '大致達標，仍有零星弱點'
+           : g === 'C' ? '半懂半不懂，需要固定練習'
+           : '基礎未穩，要由最簡單的題種重新鞏固';
+  var why = '首答正確 ' + pct(a.firstRate) + '%、平均 ' + secs(a.avgSec) + '／題、'
+          + '粗心＋快答失誤 ' + pct(a.noiseRate) + '%（共 ' + (a.careless + a.fastWrong) + ' 題）。'
+          + '綜合分 ' + Math.round(score) + '／100。';
+  return { g: g, word: word, why: why };
+}
+
+/* ── 畫面 ─────────────────────────────────────────────── */
+function paint(){
+  var body = document.getElementById('body');
+  var a = analyze(ITEMS);
+  var g = gradeOf(a);
+  var subjKeys = Object.keys(a.subj).sort(function(x, y){ return a.subj[y].n - a.subj[x].n; });
+  var skList = Object.keys(a.skills).map(function(k){
+    var v = a.skills[k];
+    return { id: k, n: v.n, rate: v.n ? v.firstOk / v.n : 0, okr: v.n ? v.ok / v.n : 0,
+             sec: v.n ? v.sec / v.n : 0, subj: v.subj };
+  });
+  var weak = skList.slice().sort(function(x, y){ return x.rate - y.rate || y.n - x.n; });
+  var weakTop = weak.filter(function(s){ return s.n >= 3; }).slice(0, 4);
+  var thin = skList.filter(function(s){ return s.n < 3; }).length;
+
+  var last14 = [];
+  (function(){
+    var base = new Date();
+    for (var i = 13; i >= 0; i--){
+      var d = new Date(base.getTime() - i * 86400000);
+      var k = d.toLocaleDateString('sv-SE', { timeZone: 'Asia/Hong_Kong' });
+      var v = a.days[k];
+      last14.push({ k: k, n: v ? v.n : 0, rate: v && v.n ? v.firstOk / v.n : 0 });
+    }
+  })();
+  var maxDay = Math.max.apply(null, last14.map(function(d){ return d.n; }).concat([1]));
+
+  var html = '';
+
+  /* 1 綜合評級 */
+  html += '<section class="card" id="gradeCard">' +
+    '<div id="gradeBig" style="' + (g.g === 'A' ? 'border-color:rgba(34,197,94,.6);background:rgba(34,197,94,.14);color:#86efac'
+        : g.g === 'B' ? 'border-color:rgba(250,204,21,.55);background:rgba(250,204,21,.12);color:#fde68a'
+        : g.g === 'C' ? 'border-color:rgba(249,115,22,.55);background:rgba(249,115,22,.12);color:#fdba74'
+        : g.g === 'D' ? 'border-color:rgba(239,68,68,.55);background:rgba(239,68,68,.12);color:#fca5a5'
+        : '') + '">' + g.g + '<small>綜合</small></div>' +
+    '<div><div id="gradeWord">' + esc(g.word) + '</div>' +
+    '<div id="gradeWhy">' + esc(g.why) + '</div>' +
+    '<div class="sub" style="margin-top:8px">' + (a.n ? ('共 ' + a.n + ' 題紀錄 · 登記年級 ' + esc(LEVELTXT || '未填'))
+      : '未有答題紀錄') + '</div></div></section>';
+
+  /* 2 數據格 */
+  html += '<section class="card"><div class="kicker">答題數據</div><h2>全部數字</h2><div class="stats">' +
+    stat('題目總數', a.n + ' <small>題</small>', '') +
+    stat('首答正確率', pct(a.firstRate) + '%', a.firstOk + ' / ' + a.n) +
+    stat('最終正確率', pct(a.okRate) + '%', '含重試') +
+    stat('平均用時', secs(a.avgSec), '每題') +
+    stat('一次過', a.t1 + ' <small>題</small>', pct(a.n ? a.t1 / a.n : 0) + '%') +
+    stat('第二次', a.t2 + ' <small>題</small>', pct(a.n ? a.t2 / a.n : 0) + '%') +
+    stat('三次以上', a.t3 + ' <small>題</small>', pct(a.n ? a.t3 / a.n : 0) + '%') +
+    stat('仍答錯', a.wrong + ' <small>題</small>', pct(a.n ? a.wrong / a.n : 0) + '%') +
+    stat('粗心（會但錯）', a.careless + ' <small>題</small>', pct(a.n ? a.careless / a.n : 0) + '%') +
+    stat('快答失誤', a.fastWrong + ' <small>題</small>', '3 秒內答錯') +
+    stat('最長連對', a.longest + ' <small>題</small>', '') +
+    stat('有聽語音', pct(a.n ? a.voice / a.n : 0) + '%', a.voice + ' 題') +
+    stat('中途離場', a.away + ' <small>次</small>', '離開再回來') +
+    '</div></section>';
+
+  /* 3 三科 */
+  html += '<section class="card"><div class="kicker">分科</div><h2>三科掌握度</h2>';
+  if (!subjKeys.length) html += '<div class="why">還沒有資料。</div>';
+  subjKeys.forEach(function(k){
+    var S = a.subj[k], rate = S.n ? S.firstOk / S.n : 0, t = tier(rate);
+    html += '<div class="row"><span class="dot ' + t.cls + '"></span><span class="nm">' + esc(k) + '</span>' +
+      '<span class="sub">' + S.n + ' 題 · 平均 ' + secs(S.n ? S.sec / S.n : 0) + '</span>' +
+      '<span class="num">' + pct(rate) + '% ' + t.t + '</span></div>' +
+      '<div class="bar"><i class="' + t.c + '" style="width:' + Math.max(3, pct(rate)) + '%"></i></div>';
+  });
+  html += '</section>';
+
+  /* 4 弱點建議 */
+  html += '<section class="card"><div class="kicker">綜合分析</div><h2>弱在哪裡、下一步練什麼</h2>';
+  if (!a.n){
+    html += '<div class="why">還沒有答題紀錄，玩一晚挑戰頁再回來就有分析。</div>';
+  } else {
+    html += '<div class="why" style="color:#dbe4f3">';
+    if (weakTop.length){
+      html += '最需要補的 ' + weakTop.length + ' 個技能：';
+      weakTop.forEach(function(s, i){
+        html += '<br>· <b>' + esc(s.id) + '</b>（' + esc(s.subj) + '）首答 ' + pct(s.rate) + '%、' + s.n + ' 題、平均 ' + secs(s.sec);
+        html += ' → ' + (s.rate < 0.5 ? '要先看一次解法再練' : s.rate < 0.7 ? '同一款題連練 5–8 題' : '少量多次，每次 3 題');
+      });
+    } else {
+      html += '技能樣本還太少（每個技能至少 3 題才判斷），多玩一兩晚再看。';
+    }
+    if (a.noiseRate > 0.15) html += '<br>· 失誤率偏高（' + pct(a.noiseRate) + '%）：提醒他「按答案前先讀完」，慢一點答得更準。';
+    if (a.avgSec > 0 && a.avgSec < 3 && a.okRate < 0.75) html += '<br>· 平均 ' + secs(a.avgSec) + '／題偏快，容易搶答，練習時要求出聲讀題。';
+    if (a.fastWrong > 0) html += '<br>· 有 ' + a.fastWrong + ' 題 3 秒內就答錯，多數是沒看清題目／亂按。';
+    if (a.voice / Math.max(1, a.n) < 0.2 && a.n >= 10) html += '<br>· 很少用語音朗讀（' + pct(a.voice / a.n) + '%），閱讀弱的孩子建議先開朗讀再作答。';
+    if (a.away > 0) html += '<br>· 中途離場 ' + a.away + ' 次：注意力容易斷，建議每次練 10 分鐘就休息。';
+    html += '</div>';
+  }
+  html += '</section>';
+
+  /* 5 技能表 */
+  html += '<section class="card"><div class="kicker">技能</div><h2>逐個技能（樣本少的排最後）</h2>';
+  if (!skList.length){ html += '<div class="why">未有資料。</div>'; }
+  else {
+    html += '<table class="skTable"><thead><tr><th>技能</th><th>科</th><th class="r">題數</th><th class="r">首答</th>' +
+      '<th class="r">最終</th><th class="r">平均秒</th></tr></thead><tbody>';
+    skList.slice().sort(function(x, y){ return y.n - x.n || x.rate - y.rate; }).forEach(function(s){
+      var t = tier(s.rate);
+      html += '<tr><td><span class="dot ' + t.cls + '"></span>' + esc(s.id) + '</td>' +
+        '<td class="sub">' + esc(s.subj) + '</td>' +
+        '<td class="r">' + s.n + '</td><td class="r">' + pct(s.rate) + '%</td>' +
+        '<td class="r">' + pct(s.okr) + '%</td><td class="r">' + s.sec.toFixed(1) + '</td></tr>';
+    });
+    html += '</tbody></table>';
+    if (thin) html += '<div class="honest">有 ' + thin + ' 個技能樣本不足 3 題，數字僅供參考。</div>';
+  }
+  html += '</section>';
+
+  /* 6 每日軌跡 */
+  html += '<section class="card"><div class="kicker">軌跡</div><h2>最近 14 天（柱高＝題數，藍字＝首答正確率）</h2>';
+  html += '<div id="days">';
+  last14.forEach(function(d){
+    var h = d.n ? Math.max(6, Math.round((d.n / maxDay) * 62)) : 2;
+    html += '<div class="day"><div class="pc">' + (d.n ? pct(d.rate) + '%' : '') + '</div>' +
+      '<div class="col' + (d.n ? '' : ' empty') + '" style="height:' + h + 'px"></div>' +
+      '<div class="lb">' + d.k.slice(8) + '</div></div>';
+  });
+  html += '</div><div class="honest">空白＝當日沒有作答紀錄。只看首答，重試不計。</div></section>';
+
+  /* 7 紀錄表 */
+  html += '<section class="card"><div class="kicker">原始紀錄</div><h2>最近 ' + Math.min(120, ITEMS.length) + ' 題</h2>';
+  if (!ITEMS.length){ html += '<div class="why">未有資料。</div>'; }
+  else {
+    html += '<div id="logWrap"><table id="log"><thead><tr><th>時間</th><th>科</th><th>技能</th>' +
+      '<th>結果</th><th class="r">用時</th><th class="r">語音</th></tr></thead><tbody>';
+    ITEMS.slice().slice(-120).reverse().forEach(function(it){
+      var ok = !!it.correct, first = !!it.first, cls, txt;
+      if (ok && first){ cls = 'ok1'; txt = '✅ 一次過'; }
+      else if (ok){ cls = num(it.tries, 1) <= 2 ? 'ok2' : 'ok3'; txt = '↺ 第 ' + num(it.tries, 1) + ' 次對'; }
+      else { cls = 'no'; txt = '❌ 錯（' + num(it.tries, 1) + ' 次）'; }
+      html += '<tr><td class="sub">' + esc(hhmm(num(it.t))) + '</td><td>' + esc(it.subject || '') + '</td>' +
+        '<td>' + esc(it.skill || '') + '</td><td class="' + cls + '">' + txt + '</td>' +
+        '<td class="r">' + num(it.sec).toFixed(1) + '</td><td class="r">' + (it.voice ? '🔊' : '') + '</td></tr>';
+    });
+    html += '</tbody></table></div>';
+  }
+  html += '<div class="honest">紀錄來自 Answers 表（孩子每答一題就寫一筆）。多少少數舊紀錄缺技能標籤，會顯示為「科.?」。' +
+    '年級水平要嘛用登記年級，要嘛用上面三科掌握度判斷；題庫暫時沒有把每條技能對應到「小幾」的對照表。</div></section>';
+
+  body.innerHTML = html;
+}
+function stat(k, v, t){
+  return '<div class="stat"><div class="k">' + k + '</div><div class="v">' + v + '</div>' +
+    (t ? '<div class="t">' + t + '</div>' : '') + '</div>';
+}
+
+function boot(){
+  var uid = String(PARAMS.uid || '');
+  if (!/^\d+$/.test(uid)){
+    document.getElementById('body').innerHTML =
+      '<section class="card"><div class="why">冇指定孩子。<br>請在<a href="parent.html" style="color:#7dd3fc">家長頁</a>的「錢與時間」卡片按「📈 成績分析 →」。</div></section>';
+    return;
+  }
+  if (!window.ParentAdmin || !window.ParentAdmin.post){
+    document.getElementById('boot').textContent = '後端模組未載入（parent-admin.js 不見了）。';
+    return;
+  }
+  window.ParentAdmin.post('answersForParent', { user_id: Number(uid), limit: 600 }, function(err, d){
+    if (err || !d || !d.ok){
+      document.getElementById('body').innerHTML = '<section class="card"><div class="why">讀取失敗：'
+        + esc((d && d.error) || err || '未知錯誤') + '<br>先回家長頁輸入 PIN 再開這頁。</div></section>';
+      return;
+    }
+    ITEMS = d.items || [];
+    CFG = d.config || {};
+    NAME = d.display_name || ('孩子 ' + uid);
+    LEVELTXT = d.level || '';
+    document.getElementById('who').innerHTML = esc(NAME) + (LEVELTXT ? '<br>' + esc(LEVELTXT) : '');
+    document.getElementById('title').textContent = '📈 ' + NAME + ' 的成績分析';
+    paint();
+  });
+}
+boot();
+</script>
+<script>if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script></body>
+</html>

@@ -253,6 +253,26 @@
   /* 答錯冷卻：選項短暫鎖住＋變暗，逼孩子慢下來想（不是懲罰） */
   #options.cooldown{pointer-events:none}
   #options.cooldown .opt{opacity:.4;filter:grayscale(.45)}
+  /* 讀題中：題目還沒讀完，選項先變暗提示「等一等」（真正擋住的是 JS 的 QAudio.playing() 檢查） */
+  #options.reading .opt{opacity:.55;filter:grayscale(.25)}
+  /* 答錯凍結：全屏遮罩＋倒數，時間到才解鎖（不提示正確答案，答錯本身就已經黑掉） */
+  #pFreeze{position:fixed;inset:0;z-index:94;display:none;align-items:center;justify-content:center;
+    background:rgba(3,7,18,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    pointer-events:auto;touch-action:none;overscroll-behavior:contain}
+  #pFreeze.on{display:flex}
+  #pFreeze .pfCard{width:min(420px,90vw);text-align:center;padding:26px 20px 22px;border-radius:22px;
+    background:linear-gradient(165deg,#231520,#0d0a12);border:2px solid rgba(248,113,113,.5);
+    box-shadow:0 22px 60px rgba(0,0,0,.6)}
+  #pFreeze .pfTop{font-size:14px;font-weight:900;color:#fca5a5;letter-spacing:1px}
+  #pFreeze .pfNum{font-size:74px;line-height:1;font-weight:900;color:#fde047;
+    font-variant-numeric:tabular-nums;text-shadow:0 0 28px rgba(253,224,71,.35);margin:10px 0 6px}
+  #pFreeze .pfUnit{font-size:13px;font-weight:900;color:#fcd34d;letter-spacing:2px}
+  #pFreeze .pfBar{height:9px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;margin:16px 0 12px}
+  #pFreeze .pfBar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#f87171,#fbbf24);
+    transform-origin:left center;transition:transform .2s linear}
+  #pFreeze .pfMsg{font-size:15px;font-weight:900;color:#e2e8f0;line-height:1.5}
+  #pFreeze .pfSub{font-size:12px;font-weight:700;color:#94a3b8;margin-top:8px;line-height:1.5}
+  #pFreeze .pfWarn{font-size:15px;font-weight:900;color:#fca5a5;margin-top:10px}
   #feedback{text-align:center;font-size:14px;font-weight:800;color:#94a3b8;margin-top:8px;min-height:20px}
 
   /* 單元選擇 */
@@ -541,8 +561,8 @@
     #padPane:not(.noPad) #hzWrap{padding:10px}
   }
 </style>
-<link rel="stylesheet" href="fonts/theme.css?v=3.9.7">
-<script>window.__VER__="3.9.7";</script><style>*{touch-action:manipulation}</style></head>
+<link rel="stylesheet" href="fonts/theme.css?v=3.9.8">
+<script>window.__VER__="3.9.8";</script><style>*{touch-action:manipulation}</style></head>
 <body>
 <div id="app">
   <div id="topbar">
@@ -726,17 +746,17 @@
   </div>
 </div>
 
-<script src="hw/hanzi-writer.min.js?v=3.9.7"></script>
-<script src="hw/hwlist.js?v=3.9.7"></script>
-<script src="hw/hwdata1.js?v=3.9.7"></script>
-<script src="petlang.js?v=3.9.7"></script>
-<script src="snd.js?v=3.9.7"></script>
-<script src="juice.js?v=3.9.7"></script>
-<script src="motion.js?v=3.9.7"></script>
-<script src="player.js?v=3.9.7"></script>
-<script src="time.js?v=3.9.7"></script>
-<script src="qb.js?v=3.9.7"></script>
-<script src="qa-audio.js?v=3.9.7"></script>
+<script src="hw/hanzi-writer.min.js?v=3.9.8"></script>
+<script src="hw/hwlist.js?v=3.9.8"></script>
+<script src="hw/hwdata1.js?v=3.9.8"></script>
+<script src="petlang.js?v=3.9.8"></script>
+<script src="snd.js?v=3.9.8"></script>
+<script src="juice.js?v=3.9.8"></script>
+<script src="motion.js?v=3.9.8"></script>
+<script src="player.js?v=3.9.8"></script>
+<script src="time.js?v=3.9.8"></script>
+<script src="qb.js?v=3.9.8"></script>
+<script src="qa-audio.js?v=3.9.8"></script>
 <script>
   /* 手寫板：先做基本 canvas 繪圖（自由畫），之後再研究算式格 */
   (function () {
@@ -943,7 +963,7 @@
 
     var qText = document.getElementById('qText');
     var qSay = document.getElementById('qSay');
-    if (qSay) qSay.onclick = function () { if (window.QAudio) QAudio.play(); };
+    if (qSay) qSay.onclick = function () { qRead(); };
     var qMeta = document.getElementById('qMeta');
     var qPipsEl = document.getElementById('qPips');
     var qaStateEl = document.getElementById('qaState');
@@ -991,7 +1011,11 @@
     var tapTimes = [];                 /* 這一題每次按錯的時間點（亂點偵測用） */
     var spamCaught = false;            /* 這一題被判定「亂點」→ 答對也不給獎勵 */
     var SPAM_TRIES = 3, SPAM_MS = 6000;/* 6 秒內按錯 3 次＝亂點（Settings 的 SPAM_TRIES／SPAM_SECONDS） */
-    var WRONG_COOLDOWN_MS = 3500;      /* 答錯後選項鎖住 3.5 秒：夠他再看一次題、再聽一次語音（可調） */
+    /* 答錯懲罰（3.9.8）：第 1 次 15 秒、第 2 次 30 秒、第 3 次起 45 秒；被判「亂答」再加 15 秒。
+       期間全屏凍結＋倒數；讀題未完、冷卻未完，都不能再答。答錯不顯示正確答案（答錯本身就已經黑掉）。 */
+    var PENALTY_SECS = [15, 30, 45];
+    var PENALTY_SPAM_EXTRA = 15;
+    var pFreezeEl = null, pFreezeT = null, pFreezeUntil = 0;
     try {
       var _sc = JSON.parse(localStorage.getItem('dsh_cfg') || '{}');
       if (_sc && +_sc.SPAM_TRIES > 0) SPAM_TRIES = +_sc.SPAM_TRIES;
@@ -1034,10 +1058,12 @@
     }
     var coinShown = 0, coinTween = null;
     var sbTimeEl = document.getElementById('sbTime');
-    var playLeftSec = 0;   /* 剩下的遊玩秒數（0＝沒換時間卷） */
+    var playLeftSec = null;   /* 剩下的遊玩秒數（null＝還沒讀到；0＝沒換時間卷） */
     function fmtMin(sec) {
-      if (!sec || sec <= 0) return '—';
+      if (sec === null || sec === undefined) return '讀取中…';   /* 還沒拿到雲端資料：不要只顯示一個符號 */
+      if (!sec || sec <= 0) return '0m';                          /* 真的沒有時間：顯示 0m，不再用「—」 */
       var m = Math.floor(sec / 60);
+      if (m < 1) return Math.round(sec) + 's';
       if (m >= 60) return Math.floor(m / 60) + 'h';
       return m + 'm';
     }
@@ -2500,6 +2526,7 @@
     })();
 
     var qT0 = 0;
+    var qOpenAt = 0;              /* 這一題「可以答」的時間點（算思考時間／判斷亂答用） */
     /* 三科輪替：英 → 中 → 數（每一題換一科，三科必然都會出現）
        寫字題算在「中文」那一格裡，每 2 次中文格出 1 次，不再額外插隊 */
     var SUBJ_ORDER = ['en', 'zh', 'math'];
@@ -2512,6 +2539,7 @@
       if (_pp) _pp.classList.toggle('noPad', !isHanzi);
       wrongCount = 0;   /* 新題目重置答錯計數 */
       tapTimes = []; spamCaught = false;   /* 亂點偵測也一起重置 */
+      unfreezePenalty();                   /* 新題目：關掉凍結遮罩、清掉 reading */
       qText.onclick = null;
       if (window.QAudio) { QAudio.stop(); QAudio.unmount(); }
       if (isHanzi) {
@@ -2565,6 +2593,7 @@
       }
       qaT0 = Date.now();
       qT0 = Date.now();
+      qOpenAt = qT0;                 /* 新題目：一出現就可以答（朗讀中會另外擋） */
     }
 
     /* 等雲端題目：題庫只有一個（Sheet），沒有題就等／重試，不偷偷用本地題 */
@@ -3424,9 +3453,16 @@
     opts.forEach(function (b, i) {
       b.addEventListener('click', function () {
         if (b.disabled || !q || q.type === 'hanzi') return;
+        if (penaltyActive()) return;                       /* 答錯倒數中：不能答 */
+        if (window.QAudio && QAudio.playing()) {           /* 題目還沒讀完：不能答 */
+          fb.textContent = '🔊 先聽完題目再答（不用急）';
+          return;
+        }
+        optionsEl.classList.remove('reading');             /* 朗讀已結束／被停掉 → 收起變暗 */
         var val = q.options[i];
+        var _think = Date.now() - (qOpenAt || qT0 || Date.now());   /* 由「可以答」到按下去的思考時間 */
         opts.forEach(function (x) { x.disabled = true; });
-        if (val === q.answer) attack(b); else missed(b);
+        if (val === q.answer) attack(b); else missed(b, _think);
       });
     });
 
@@ -3885,15 +3921,96 @@
       setTimeout(function () { nextQ(); }, 3300);
     }
 
+    /* ── 答錯懲罰（3.9.8）：全屏凍結＋倒數 ──
+       第 1 次 15 秒、第 2 次 30 秒、第 3 次起 45 秒；被判「亂答」再加 15 秒。
+       規則：讀題未讀完不能答；倒數未完不能答；不顯示正確答案（答錯本身就已經黑掉）。 */
+    function pFreezeNode() {
+      if (pFreezeEl) return pFreezeEl;
+      var d = document.createElement('div');
+      d.id = 'pFreeze';
+      d.innerHTML =
+        '<div class="pfCard">' +
+        '<div class="pfTop" id="pfTop">答錯了</div>' +
+        '<div class="pfNum" id="pfNum">15</div>' +
+        '<div class="pfUnit">秒後才可以再答</div>' +
+        '<div class="pfBar"><i id="pfBarI"></i></div>' +
+        '<div class="pfMsg" id="pfMsg">先聽清楚題目再選</div>' +
+        '<div class="pfSub" id="pfSub">時間到會自動解鎖</div>' +
+        '</div>';
+      document.body.appendChild(d);
+      pFreezeEl = d;
+      return d;
+    }
+
+    function penaltySecs(n, spam) {
+      var base = PENALTY_SECS[Math.min(Math.max(1, n) - 1, PENALTY_SECS.length - 1)];
+      return base + (spam ? PENALTY_SPAM_EXTRA : 0);
+    }
+
+    function freezePenalty(secs, n, spam) {
+      var d = pFreezeNode();
+      var num = d.querySelector('#pfNum');
+      var bar = d.querySelector('#pfBarI');
+      var top = d.querySelector('#pfTop');
+      var msg = d.querySelector('#pfMsg');
+      var sub = d.querySelector('#pfSub');
+      top.textContent = '❌ 第 ' + n + ' 次答錯';
+      msg.textContent = spam ? '🚫 別亂答！亂點要多等一會' :
+        (secs >= 30 ? '慢下來，先把題目看清楚' : '先聽清楚題目再選');
+      sub.textContent = spam ? '亂答＝多等 ' + PENALTY_SPAM_EXTRA + ' 秒' : '時間到會自動解鎖，🔊 會再讀一次題目';
+      pFreezeUntil = Date.now() + secs * 1000;
+      d.classList.add('on');
+      opts.forEach(function (x) { x.disabled = true; });
+      optionsEl.classList.add('cooldown');
+      function tick() {
+        var left = Math.max(0, pFreezeUntil - Date.now());
+        num.textContent = Math.ceil(left / 1000);
+        bar.style.transform = 'scaleX(' + (left / (secs * 1000)) + ')';
+        if (left <= 0) unfreezePenalty();
+      }
+      if (pFreezeT) clearInterval(pFreezeT);
+      tick();
+      pFreezeT = setInterval(tick, 100);
+    }
+
+    function unfreezePenalty() {
+      if (pFreezeT) { clearInterval(pFreezeT); pFreezeT = null; }
+      pFreezeUntil = 0;
+      if (pFreezeEl) pFreezeEl.classList.remove('on');
+      optionsEl.classList.remove('cooldown', 'reading');
+      qOpenAt = Date.now();       /* 倒數結束＝重新可以答，從這裡重新算思考時間 */
+      /* 一律解鎖：朗讀未完的阻擋交給 click 內的 QAudio.playing() 檢查，不用 disabled 硬鎖 */
+      if (q && q.type !== 'hanzi') opts.forEach(function (x) { x.disabled = false; });
+    }
+
+    function penaltyActive() { return pFreezeUntil > 0; }
+
+    /* 讀題：讀完才解鎖選項（卡拉OK 由 qa-audio 負責上色）。
+       注意：只做視覺變暗，不用 disabled 擋——真正擋住作答的是 click 內的 QAudio.playing() 檢查，
+       否則被中斷的朗讀會讓選項永遠停在 disabled。 */
+    function qRead() {
+      if (!window.QAudio) return false;
+      var ok = false;
+      try {
+        ok = QAudio.play(function () { optionsEl.classList.remove('reading'); });
+      } catch (e) { ok = false; }
+      if (ok) optionsEl.classList.add('reading');
+      return ok;
+    }
+
     /* 答錯 */
-    function missed(btn) {
+    function missed(btn, thinkMs) {
       if (btn) btn.classList.add('wrong');
       wrongCount++;
-      /* 亂點偵測：短時間內連按錯 → 這題不給獎勵（不懲罰、不扣血，只是白做） */
+      /* 亂答偵測（每一次答錯各自判斷，不沿用上一次）：
+         倒數解鎖後 2.2 秒內就按（幾乎沒看題）＝亂答 → 這一次的冷卻再加 15 秒。
+         （原本「6 秒內按錯 3 次」在 15/30/45 秒懲罰下永遠不會成立，改成看思考時間） */
+      var _spamNow = (thinkMs != null && thinkMs < 2200 && wrongCount >= 2);
+      if (_spamNow) spamCaught = true;      /* spamCaught 只影響「這題答對不給獎勵」 */
       var _now = Date.now();
       tapTimes.push(_now);
       tapTimes = tapTimes.filter(function (t) { return _now - t <= SPAM_MS; });
-      if (tapTimes.length >= SPAM_TRIES) spamCaught = true;
+      if (tapTimes.length >= SPAM_TRIES) { spamCaught = true; _spamNow = true; }
       roundQ.push({ ok: false, ms: Date.now() - (qLogT0 || Date.now()) });
       logAnswer(false);
       if (q && q.type === 'remote') {
@@ -3906,12 +4023,12 @@
         window.Juice.flash('rgba(190,30,30,.16)', 110);
         window.Juice.fx('hit');
       }
-      /* 告訴正確答案＋要記住；答錯不扣血、不換題，孩子可以繼續點到答對為止 */
-      for (var k = 0; k < q.options.length; k++) {
-        if (q.options[k] === q.answer && opts[k]) opts[k].classList.add('reveal');
-      }
-      var noReward = wrongCount >= 2;
-      fb.textContent = '💡 ' + q.answer + (noReward ? '　👁 我看見了，別作妖' : '') + '　🔊 再聽一次';
+      /* 不給正確答案：答錯本身就已經黑掉，避免「亂點也能看答案」 */
+      var _psec = penaltySecs(wrongCount, _spamNow);
+      fb.textContent = _spamNow
+        ? '❌ 亂答！第 ' + wrongCount + ' 次答錯　⏳ ' + _psec + ' 秒後才可以再答'
+        : '❌ 第 ' + wrongCount + ' 次答錯　⏳ ' + _psec + ' 秒後才可以再答';
+      freezePenalty(_psec, wrongCount, _spamNow);
       if (Math.random() < 0.55) petSay('wrong', { gap: 4000 });
       if (monImg && monImg.animate) {
         monsterRush();
@@ -3925,16 +4042,9 @@
       }
       var pt2 = arenaPoint(petImg);
       setTimeout(function () { burst(pt2.x, pt2.y, '#fca5a5', 8); }, 260);
-      /* 答錯冷卻：選項鎖住 WRONG_COOLDOWN_MS，夠他再看一次題；期間自動重播題目語音，讓他「再聽一次」而不是空等 */
-      optionsEl.classList.add('cooldown');
-      var unlockAt = Date.now() + WRONG_COOLDOWN_MS;
-      if (window.QAudio) {
-        setTimeout(function () { if (window.QAudio) window.QAudio.play(); }, 350);
-      }
-      setTimeout(function () {
-        optionsEl.classList.remove('cooldown');
-        opts.forEach(function (x) { x.disabled = false; });
-      }, WRONG_COOLDOWN_MS);
+      /* 答錯冷卻：全屏凍結倒數（freezePenalty 已鎖住選項），期間自動再讀一次題目，
+         讀完＋倒數完才會解鎖讓他再答（見 unfreezePenalty） */
+      setTimeout(function () { qRead(); }, 420);
     }
 
     try {
@@ -4052,6 +4162,6 @@ window.addEventListener('load', function () {
   }, true);
 })();
 </script>
-<script src="orient.js?v=3.9.7"></script>
+<script src="orient.js?v=3.9.8"></script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script></body>
 </html>

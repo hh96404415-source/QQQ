@@ -16,6 +16,8 @@
   /* manifest 會隨題庫更新（分桶／修正）；CDN 對固定路徑有長快取，
      所以用「版本化目錄」manifest/v2/ —— 改版時只改這裡的 v2→v3，快取自動失效。 */
   var MANS = [
+    'https://raw.githubusercontent.com/hh96404415-source/QQQ-audio/main/manifest/v3/',
+    'https://cdn.jsdelivr.net/gh/hh96404415-source/QQQ-audio@main/manifest/v3/',
     'https://raw.githubusercontent.com/hh96404415-source/QQQ-audio/main/manifest/v2/',
     'https://cdn.jsdelivr.net/gh/hh96404415-source/QQQ-audio@main/manifest/v2/'
   ];
@@ -28,6 +30,7 @@
   pre.preload = 'auto';
 
   var raf = null, ctx = null, playing = false, btnEl = null;
+  var doneCb = null;                /* 整段讀完的回呼（挑戰頁用來擋「未讀完就作答」） */
 
   /* ── Web Audio（繞過 iOS 靜音開關：題目語音一定要聽得到）── */
   var AC = null;
@@ -119,6 +122,7 @@
     useWA = false;
     if (raf) { cancelAnimationFrame(raf); raf = null; }
     playing = false;
+    doneCb = null;
     if (btnEl) btnEl.classList.remove('playing');
     if (ctx) {
       ctx.spans.forEach(function (s) { s.classList.remove('on', 'done'); });
@@ -132,9 +136,10 @@
   function buildSpans(e, optCount, subject) {
     var disp = e.disp || [];
     var optStart = disp.length;
-    if (String(subject) === 'English' && optCount > 0) {
-      optStart = Math.max(0, disp.length - optCount);
-    }
+    /* manifest 的 optc＝disp 尾端有幾個「選項」token（中文題 3.9.8 起也會讀選項）。
+       舊 manifest 沒有 optc：只有英文題會把選項接在後面。 */
+    var n = (e.optc != null) ? Number(e.optc) : (String(subject) === 'English' ? optCount : 0);
+    if (n > 0) optStart = Math.max(0, disp.length - n);
     return { disp: disp, optStart: optStart };
   }
 
@@ -187,6 +192,7 @@
       playing = false; if (raf) { cancelAnimationFrame(raf); raf = null; }
       if (btnEl) btnEl.classList.remove('playing');
       if (ctx) { ctx.spans.forEach(function (s) { s.classList.remove('on'); }); ctx.opts.forEach(function (b) { b.classList.remove('qsaying'); }); }
+      if (doneCb) { var f = doneCb; doneCb = null; try { f(); } catch (e) {} }
       return;
     }
     var c = clips[i];
@@ -269,9 +275,10 @@
     });
   }
 
-  function play() {
+  function play(cb) {
     if (!ctx) return false;
     stop();
+    doneCb = cb || null;
     playing = true;
     if (btnEl) btnEl.classList.add('playing');
     ctx.spans.forEach(function (s) { s.classList.remove('on', 'done'); });
@@ -292,6 +299,8 @@
     unmount: unmount,
     play: play,
     stop: stop,
+    /* 正在讀題（挑戰頁據此擋住作答：題目還沒讀完不准答） */
+    playing: function () { return playing; },
     ready: function (qid, level, subject) { return !!entry(qid, level, subject); }
   };
 })();

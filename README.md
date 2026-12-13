@@ -7,6 +7,7 @@
 - `challenge.html` 挑戰頁
 - `playground.html` 遊樂場
 - `parent.html` 家長頁（示範數據）
+- `analysis.html` 成績分析（要家長 PIN，逐個孩子）
 - `writing.html` 寫字練習（單獨展示用）
 
 資料全部存在瀏覽器 localStorage，不上傳任何地方。

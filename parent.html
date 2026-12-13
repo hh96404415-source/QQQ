@@ -132,6 +132,36 @@
         font-size:12px;font-weight:800;padding:6px 8px;letter-spacing:.04em}
   @media(max-width:760px){#wrap{padding:18px 14px 80px}#big .n{font-size:36px}#stats{grid-template-columns:repeat(2,1fr)}}
 
+  /* F 錢與時間（逐個孩子） */
+  #moneyCard{border-left:5px solid #fbbf24;background:rgba(251,191,36,.07)}
+  .kbox{border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:13px 14px;margin-bottom:11px;
+        background:rgba(255,255,255,.04)}
+  .kbox .hd{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:10px}
+  .kbox .nm{font-size:17px;font-weight:900;color:#f8fafc}
+  .kbox .sub{font-size:12.5px;font-weight:800;color:#94a3b8}
+  .kbox .ana{margin-left:auto;font-size:12.5px;font-weight:900;color:#7dd3fc;text-decoration:none;
+    padding:6px 11px;border-radius:999px;border:1px solid rgba(125,211,252,.35);background:rgba(125,211,252,.1)}
+  .kgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+  .kf{display:flex;align-items:center;gap:7px;background:rgba(8,13,24,.5);
+      border:1px solid rgba(255,255,255,.09);border-radius:11px;padding:6px 9px}
+  .kf .lk{font-size:12px;font-weight:900;color:#93a4c0;white-space:nowrap}
+  .kf input{width:100%;min-width:0;border:none;background:transparent;color:#fde68a;font-size:16px;
+            font-weight:900;font-family:inherit;outline:none;padding:2px 0}
+  .kf input:disabled{color:#64748b}
+  .kf .un{font-size:11.5px;font-weight:800;color:#64748b;white-space:nowrap}
+  .kf button{border:none;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:900;cursor:pointer;
+    background:linear-gradient(#fbbf24,#f59e0b);color:#3b2405;font-family:inherit}
+  .kf button:disabled{background:rgba(255,255,255,.12);color:#94a3b8;cursor:default}
+  .kbtns{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  .kbtns button{font:inherit;font-size:12.5px;font-weight:900;padding:8px 12px;border-radius:10px;
+    cursor:pointer;background:rgba(255,255,255,.07);color:#e2e8f0;border:1px solid rgba(255,255,255,.14)}
+  .kbtns button:active{transform:scale(.96)}
+  .kbtns button.warn{background:rgba(239,68,68,.16);color:#fca5a5;border-color:rgba(239,68,68,.4)}
+  .kbtns button.go{background:rgba(34,197,94,.18);color:#86efac;border-color:rgba(34,197,94,.45)}
+  .kbtns button.onU{background:rgba(56,189,248,.22);color:#7dd3fc;border-color:rgba(56,189,248,.6)}
+  .kbox .st{margin-top:9px;font-size:12.5px;font-weight:800;color:#94a3b8;line-height:1.6}
+  .kbox .st b{color:#fde68a}
+
   /* ---- 家長閘 ---- */
   #lock{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;
     background:radial-gradient(80% 70% at 50% 35%,#1b2a4a 0%,#0a1120 70%,#05080f 100%)}
@@ -154,8 +184,8 @@
   #lockSkip{display:none;margin-top:12px;font-size:12px;color:#7dd3fc;cursor:pointer;text-decoration:underline}
 
 </style>
-<link rel="stylesheet" href="fonts/theme.css?v=3.9.7">
-<script>window.__VER__="3.9.7";</script><style>*{touch-action:manipulation}</style></head>
+<link rel="stylesheet" href="fonts/theme.css?v=3.9.8">
+<script>window.__VER__="3.9.8";</script><style>*{touch-action:manipulation}</style></head>
 <body>
 <div id="lock">
   <div id="lockBox">
@@ -224,6 +254,16 @@
     </div>
     <div class="honest" id="timeNote"></div>
   </section>
+
+  <section class="card" id="moneyCard">
+    <div class="kicker">F · 錢與時間（逐個孩子直接改）</div>
+    <h2>金幣 · 星星 · 解鎖時間 · 匯率</h2>
+    <div id="kidMoney"><div class="why">讀取中…</div></div>
+    <div class="honest" id="moneyNote">
+      儲存就直接寫入伺服器（以伺服器為準，孩子那台下次讀取就會看到）。無限時間＝一直解鎖，不會倒數；
+      匯率是「1 分鐘娛樂 = 幾多金幣」，改了之後孩子的商店價錢即刻變。
+    </div>
+  </section>
   </div>
 
   <div id="viewManage" style="display:none">
@@ -237,9 +277,9 @@
 
 <div id="foot">實際紀錄 · 只計小朋友自己的答題，數據不夠就照講</div>
 
-<script src="player.js?v=3.9.7"></script>
-<script src="time.js?v=3.9.7"></script>
-<script src="parent-admin.js?v=3.9.7"></script>
+<script src="player.js?v=3.9.8"></script>
+<script src="time.js?v=3.9.8"></script>
+<script src="parent-admin.js?v=3.9.8"></script>
 
 <script>
 /* ── 家長入口：用「家庭家長 PIN」登入，回傳這個家庭的孩子名單 ──
@@ -608,6 +648,7 @@ function pickKid(u){
   paintWho(); paintKids();
   loadReport(String(u.id));
   renderTime();
+  paintMoney();
 }
 function mountAdmin(){
   if (!window.ParentAdmin) return;
@@ -623,6 +664,7 @@ function applyFamily(d){
   loadReport(KID ? String(KID.id) : currentUid());
   renderTime();
   mountAdmin();
+  paintMoney();
   if (!KIDS.length && window.ParentAdmin && window.ParentAdmin.post) {
     /* 舊 session 沒有名單：補抓一次 */
     window.ParentAdmin.post('listUsers', { family_id: FAMILY_ID }, function (er, r) {
@@ -711,7 +753,177 @@ document.getElementById('capSave').addEventListener('click', function(){
   });
 });
 
+/* ══════════════════════════════════════════════
+   F · 錢與時間：逐個孩子直接改（後端 parentEdit）
+   ══════════════════════════════════════════════ */
+var MONEY = {};
+
+function moneyKids(){
+  if (KIDS && KIDS.length) return KIDS;
+  return (KID ? [KID] : []);
+}
+function kfield(id, k, label, unit){
+  return '<div class="kf"><span class="lk">' + label + '</span>' +
+    '<input data-k="' + k + '" data-kid="' + id + '" inputmode="numeric" value="" placeholder="讀取中">' +
+    '<span class="un">' + unit + '</span>' +
+    '<button data-act="save" data-k="' + k + '" data-kid="' + id + '">✔</button></div>';
+}
+function setFieldValue(box, k, v){
+  var el = box.querySelector('input[data-k="' + k + '"]');
+  if (!el) return;
+  if (document.activeElement === el) return;   /* 正在打字就不要蓋掉 */
+  el.value = (v === undefined || v === null || v === '') ? '' : String(v);
+}
+function paintMoney(){
+  var box = document.getElementById('kidMoney');
+  if (!box) return;
+  var kids = moneyKids();
+  if (!kids.length){
+    box.innerHTML = '<div class="why">未有孩子名單：先用家長 PIN 登入。</div>';
+    return;
+  }
+  box.innerHTML = kids.map(function(u){
+    var id = String(u.id);
+    return '<div class="kbox" data-kid="' + id + '">' +
+      '<div class="hd">' +
+        '<span class="nm">' + esc(u.nick || u.name || '孩子') + '</span>' +
+        '<span class="sub">' + esc(u.grade || '') + ' · ID ' + id + '</span>' +
+        '<a class="ana" href="analysis.html?uid=' + id + '">📈 成績分析 →</a>' +
+      '</div>' +
+      '<div class="kgrid">' +
+        kfield(id, 'coins', '💰 金幣', '枚') +
+        kfield(id, 'stars', '⭐ 星星', '顆') +
+        kfield(id, 'mins', '⏱ 解鎖', '分鐘') +
+        kfield(id, 'rate', '💱 匯率', '金幣/分') +
+      '</div>' +
+      '<div class="kbtns">' +
+        '<button class="warn" data-act="clearCoins" data-kid="' + id + '">🧹 清空金幣</button>' +
+        '<button class="warn" data-act="clearTime" data-kid="' + id + '">⏱ 清空時間</button>' +
+        '<button class="go" data-act="addStars" data-kid="' + id + '">+100 ⭐</button>' +
+        '<button class="go" data-act="addMinutes" data-kid="' + id + '">+30 分鐘</button>' +
+        '<button data-act="toggleUnl" data-kid="' + id + '">♾ 無限時間（關）</button>' +
+      '</div>' +
+      '<div class="st" id="kst-' + id + '">讀取中…</div>' +
+    '</div>';
+  }).join('');
+  kids.forEach(function(u){ loadMoney(String(u.id)); });
+}
+function renderMoneyState(uid, d){
+  MONEY = MONEY || {};
+  MONEY[uid] = d;
+  var box = document.querySelector('.kbox[data-kid="' + uid + '"]');
+  if (!box) return;
+  var unl = !!d.unlimited;
+  var sec = Math.max(0, Math.round(d.remaining_sec || 0));
+  setFieldValue(box, 'coins', d.coins || 0);
+  setFieldValue(box, 'stars', d.stars || 0);
+  setFieldValue(box, 'mins', unl ? '' : Math.round(sec / 60));
+  setFieldValue(box, 'rate', d.rate || 5);
+  var mi = box.querySelector('input[data-k="mins"]');
+  if (mi) mi.disabled = unl;
+  var sw = box.querySelector('button[data-act="toggleUnl"]');
+  if (sw){
+    sw.textContent = unl ? '♾ 無限時間（開）' : '♾ 無限時間（關）';
+    if (unl) sw.className = 'onU'; else sw.className = '';
+  }
+  var st = box.querySelector('.st');
+  if (st) st.innerHTML =
+    '💰 <b>' + (d.coins || 0) + '</b> 金幣 · ⭐ <b>' + (d.stars || 0) + '</b> 顆 · ' +
+    (unl ? '♾ <b>無限時間</b>（一直解鎖）' : (sec > 0 ? '解鎖剩 <b>' + mmss(sec) + '</b>' : '🔒 現在是學習模式')) +
+    ' · 今日已換 ' + (d.today_minutes || 0) + '/' + (d.today_cap || 0) + ' 分鐘' +
+    ' · 匯率 <b>' + (d.rate || 5) + '</b> 金幣／分鐘';
+}
+function loadMoney(uid){
+  if (!/^\d+$/.test(String(uid))) return;
+  var st = document.getElementById('kst-' + uid);
+  if (st) st.textContent = '讀取中…';
+  if (!window.ParentAdmin || !ParentAdmin.post){
+    if (st) st.textContent = '後端未連線，暫時讀不到。';
+    return;
+  }
+  ParentAdmin.post('myStatus', { user_id: uid }, function(err, d){
+    if (err || !d || !d.ok){
+      if (st) st.textContent = '讀取失敗：' + esc((d && d.error) || err || '未知錯誤');
+      return;
+    }
+    renderMoneyState(uid, d);
+  });
+}
+function kToast(msg){
+  var t = document.getElementById('kToast');
+  if (!t){
+    t = document.createElement('div');
+    t.id = 'kToast';
+    t.style.cssText = 'position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:9998;' +
+      'padding:10px 16px;border-radius:12px;background:rgba(15,23,42,.96);color:#fde68a;' +
+      'font-size:13.5px;font-weight:900;border:1px solid rgba(251,191,36,.45);' +
+      'box-shadow:0 12px 30px rgba(0,0,0,.5);opacity:0;transition:opacity .18s;pointer-events:none';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.opacity = '1';
+  clearTimeout(t.__h);
+  t.__h = setTimeout(function(){ t.style.opacity = '0'; }, 2200);
+}
+function editMoney(uid, op, value){
+  var box = document.querySelector('.kbox[data-kid="' + uid + '"]');
+  var st = box && box.querySelector('.st');
+  if (st) st.innerHTML = '⏳ 寫入中…（不要關頁）';
+  var btns = box ? box.querySelectorAll('button') : [];
+  for (var i = 0; i < btns.length; i++) btns[i].disabled = true;
+  if (!window.ParentAdmin || !ParentAdmin.post){
+    if (st) st.textContent = '後端未連線，改不了。';
+    for (var j = 0; j < btns.length; j++) btns[j].disabled = false;
+    return;
+  }
+  ParentAdmin.post('parentEdit', { user_id: uid, op: op, value: value }, function(err, d){
+    for (var i2 = 0; i2 < btns.length; i2++) btns[i2].disabled = false;
+    if (err || !d || !d.ok){
+      var msg = (d && d.error) || err || '寫入失敗';
+      kToast('✗ ' + msg);
+      if (st) st.textContent = '✗ ' + msg;
+      return;
+    }
+    renderMoneyState(uid, d);
+    kToast('✓ ' + (d.note || '已儲存'));
+    if (op === 'setRate' || op === 'setPerQuestion'){
+      moneyKids().forEach(function(u){ loadMoney(String(u.id)); });
+    }
+  });
+}
+(function(){
+  var box = document.getElementById('kidMoney');
+  if (!box) return;
+  box.addEventListener('click', function(ev){
+    var b = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+    if (!b || !box.contains(b)) return;
+    var uid = b.getAttribute('data-kid');
+    var act = b.getAttribute('data-act');
+    if (!uid || !act) return;
+    if (act === 'save'){
+      var k = b.getAttribute('data-k');
+      var inp = box.querySelector('input[data-k="' + k + '"][data-kid="' + uid + '"]');
+      var v = inp ? Number(String(inp.value).trim()) : NaN;
+      if (!isFinite(v) || v < 0){ kToast('請輸入 0 或以上的數字'); return; }
+      if (k === 'coins') return editMoney(uid, 'setCoins', Math.round(v));
+      if (k === 'stars') return editMoney(uid, 'setStars', Math.round(v));
+      if (k === 'mins') return editMoney(uid, 'setTime', Math.round(v) * 60);
+      if (k === 'rate') return editMoney(uid, 'setRate', Math.round(v));
+      return;
+    }
+    if (act === 'clearCoins') return editMoney(uid, 'clearCoins', 0);
+    if (act === 'clearTime') return editMoney(uid, 'clearTime', 0);
+    if (act === 'addStars') return editMoney(uid, 'addStars', 100);
+    if (act === 'addMinutes') return editMoney(uid, 'addMinutes', 30);
+    if (act === 'toggleUnl'){
+      var cur = !!(MONEY && MONEY[uid] && MONEY[uid].unlimited);
+      return editMoney(uid, 'setUnlimited', !cur);
+    }
+  });
+})();
+
 window.__report = { load: loadReport, render: renderReport };
+window.__money = { paint: paintMoney, load: loadMoney, edit: editMoney };
 </script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script></body>
 </html>
