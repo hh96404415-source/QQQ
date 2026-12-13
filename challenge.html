@@ -503,8 +503,11 @@
     #padHead{padding:4px 8px}
     #padBody{height:66px;flex:none;margin:5px;border-radius:9px}
     #leftCol{gap:6px}
-    #arena{flex:1 1 48%;border-radius:12px}
-    #quiz{flex:1 1 52%}
+    /* 手機短畫面：戰鬥區吃剩餘高度（選項只有一排時自動變大），題目區按內容高 */
+    #arena{flex:1 1 auto;min-height:112px;border-radius:12px}
+    #quiz{flex:0 0 auto}
+    /* 手機：重複／家長向的資訊收起來，高度還給戰鬥畫面（單元切換改在家長端設定） */
+    #unitBtn,#qMeta,#chapPips{display:none !important}
     /* 短畫面：把名字/血條的留白縮小，怪獸才放得大又不會被切 */
     #fighters{padding:0 10px 26px}
     #hpbar{bottom:5px;height:6px}
@@ -538,8 +541,8 @@
     #padPane:not(.noPad) #hzWrap{padding:10px}
   }
 </style>
-<link rel="stylesheet" href="fonts/theme.css?v=3.9.6">
-<script>window.__VER__="3.9.6";</script><style>*{touch-action:manipulation}</style></head>
+<link rel="stylesheet" href="fonts/theme.css?v=3.9.7">
+<script>window.__VER__="3.9.7";</script><style>*{touch-action:manipulation}</style></head>
 <body>
 <div id="app">
   <div id="topbar">
@@ -723,17 +726,17 @@
   </div>
 </div>
 
-<script src="hw/hanzi-writer.min.js?v=3.9.6"></script>
-<script src="hw/hwlist.js?v=3.9.6"></script>
-<script src="hw/hwdata1.js?v=3.9.6"></script>
-<script src="petlang.js?v=3.9.6"></script>
-<script src="snd.js?v=3.9.6"></script>
-<script src="juice.js?v=3.9.6"></script>
-<script src="motion.js?v=3.9.6"></script>
-<script src="player.js?v=3.9.6"></script>
-<script src="time.js?v=3.9.6"></script>
-<script src="qb.js?v=3.9.6"></script>
-<script src="qa-audio.js?v=3.9.6"></script>
+<script src="hw/hanzi-writer.min.js?v=3.9.7"></script>
+<script src="hw/hwlist.js?v=3.9.7"></script>
+<script src="hw/hwdata1.js?v=3.9.7"></script>
+<script src="petlang.js?v=3.9.7"></script>
+<script src="snd.js?v=3.9.7"></script>
+<script src="juice.js?v=3.9.7"></script>
+<script src="motion.js?v=3.9.7"></script>
+<script src="player.js?v=3.9.7"></script>
+<script src="time.js?v=3.9.7"></script>
+<script src="qb.js?v=3.9.7"></script>
+<script src="qa-audio.js?v=3.9.7"></script>
 <script>
   /* 手寫板：先做基本 canvas 繪圖（自由畫），之後再研究算式格 */
   (function () {
@@ -4049,6 +4052,6 @@ window.addEventListener('load', function () {
   }, true);
 })();
 </script>
-<script src="orient.js?v=3.9.6"></script>
+<script src="orient.js?v=3.9.7"></script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script></body>
 </html>
