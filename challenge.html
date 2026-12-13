@@ -75,9 +75,10 @@
     width:84%;height:19px;border-radius:50%;pointer-events:none;z-index:0;
     background:radial-gradient(ellipse at center,rgba(0,0,0,.74) 0%,rgba(0,0,0,.36) 46%,rgba(0,0,0,0) 76%);
     filter:blur(3.5px)}
-  .fighter img{width:150px;height:150px;object-fit:contain;object-position:center bottom;
+  /* 尺寸都走 --sp / --spB：由 fitFighters() 依「戰鬥區實際高度」算出來，手機短畫面才不會把怪獸截掉 */
+  .fighter img{width:var(--sp,150px);height:var(--sp,150px);object-fit:contain;object-position:center bottom;
     position:relative;z-index:1}
-  .fighter img.boss{width:190px;height:190px}
+  .fighter img.boss{width:var(--spB,190px);height:var(--spB,190px)}
   /* 面向：大部份寵物／怪物原圖是「面向左」的 3/4 視角，放在左邊會背對對手 →
      用 scale（獨立於 transform，不會被進場動畫蓋掉）翻向對方 */
   #petImg{scale:-1 1}
@@ -85,9 +86,9 @@
   #monImg{scale:1 1}    /* 怪物：使用者圈選「面向右邊就對」→ 不鏡像 */
   /* 原圖面向右的怪物：翻向左，才會面向左邊的寵物（名單見 MON_FACE_RIGHT） */
   #monImg.faceRight{scale:-1 1}
-  #monster{width:150px;height:150px;font-size:92px;display:flex;align-items:center;justify-content:center;
+  #monster{width:var(--sp,150px);height:var(--sp,150px);font-size:calc(var(--sp,150px) * .61);display:flex;align-items:center;justify-content:center;
     filter:drop-shadow(0 8px 12px rgba(0,0,0,.5))}
-  #vs{font-size:22px;font-weight:900;color:#fbbf24;text-shadow:0 2px 8px rgba(0,0,0,.7);padding-bottom:64px}
+  #vs{font-size:22px;font-weight:900;color:#fbbf24;text-shadow:0 2px 8px rgba(0,0,0,.7);padding-bottom:calc(var(--sp,150px) * .43)}
   .tag{background:rgba(15,23,42,.9);border:1px solid rgba(255,255,255,.18);border-radius:999px;
     padding:4px 14px;font-size:15px;font-weight:900;color:#fbbf24;letter-spacing:.02em}
   #stageChip .rn{font-size:12px;font-weight:800;color:#93c5fd;letter-spacing:0}
@@ -502,8 +503,11 @@
     #padHead{padding:4px 8px}
     #padBody{height:66px;flex:none;margin:5px;border-radius:9px}
     #leftCol{gap:6px}
-    #arena{flex:1 1 44%;border-radius:12px}
-    #quiz{flex:1 1 56%}
+    #arena{flex:1 1 48%;border-radius:12px}
+    #quiz{flex:1 1 52%}
+    /* 短畫面：把名字/血條的留白縮小，怪獸才放得大又不會被切 */
+    #fighters{padding:0 10px 26px}
+    #hpbar{bottom:5px;height:6px}
     #quizCard{padding:5px 10px;border-radius:12px}
     #unitBtn{font-size:11px;padding:3px 10px;margin-bottom:3px}
     #qMeta{font-size:11px;margin-bottom:2px}
@@ -534,8 +538,8 @@
     #padPane:not(.noPad) #hzWrap{padding:10px}
   }
 </style>
-<link rel="stylesheet" href="fonts/theme.css?v=3.9.4">
-<script>window.__VER__="3.9.4";</script><style>*{touch-action:manipulation}</style></head>
+<link rel="stylesheet" href="fonts/theme.css?v=3.9.5">
+<script>window.__VER__="3.9.5";</script><style>*{touch-action:manipulation}</style></head>
 <body>
 <div id="app">
   <div id="topbar">
@@ -2712,6 +2716,40 @@
       setTimeout(function () { if (q && q.type === 'hanzi') showHanzi(q.ch); }, 420);
     });
 
+    /* 戰鬥區高度 → 怪獸尺寸（--sp / --spB）
+       手機橫放只有 390 高、戰鬥區常常只剩 140px，原本固定 150/190 的怪獸會被裁掉半身。
+       這裡用「實際可用高度」反推尺寸，並把底部血條留白與名字標籤算進去。 */
+    var _fitT = 0;
+    function fitFighters(){
+      if (!arenaEl) return;
+      var h = arenaEl.clientHeight;
+      if (!h) return;
+      var tag = document.getElementById('monTag');
+      var tagH = (tag && tag.offsetHeight) || 22;
+      var room = Math.max(54, h - 26 - tagH - 12);
+      var sp = Math.round(Math.min(150, room));
+      var spB = Math.round(Math.min(190, room + 4));
+      arenaEl.style.setProperty('--sp', sp + 'px');
+      arenaEl.style.setProperty('--spB', spB + 'px');
+      /* 寵物依等級放大，但上限就是可用高度（不然手機上會跟怪獸一樣被切） */
+      var pm = document.getElementById('petImg');
+      if (pm) {
+        var pg = parseFloat(pm.dataset.pg || '1') || 1;
+        var ps = Math.round(Math.min(sp * 1.06, sp * pg));
+        pm.style.width = ps + 'px';
+        pm.style.height = ps + 'px';
+      }
+      window.__SPRITE_ROOM = sp;
+      return sp;
+    }
+    function fitFightersSoon(){
+      clearTimeout(_fitT);
+      _fitT = setTimeout(fitFighters, 160);
+    }
+    window.addEventListener('resize', fitFightersSoon);
+    window.addEventListener('orientationchange', fitFightersSoon);
+    if (window.ResizeObserver && arenaEl) new ResizeObserver(fitFightersSoon).observe(arenaEl);
+
     function clearHanzi(){
       if (hzWriter){
         try { hzWriter.cancelQuiz(); } catch (e) {}
@@ -2930,6 +2968,7 @@
         var b2 = cp.querySelector('b');
         if (b2) b2.textContent = rnd + '/3';
       }
+      fitFighters();
     }
 
     /* 一局 = 3 題：三個點 */
@@ -3134,7 +3173,7 @@
       monImg.classList.toggle('faceRight', !!MON_FACE_RIGHT[m.k]);
       /* 同一章三隻：第 1 隻 150、第 2 隻 164（看得出是更強的同一批）、BOSS 190（CSS） */
       if (s === 2) { monImg.style.width = ''; monImg.style.height = ''; }
-      else { var _ms = (roundInChap === 2 ? 164 : 150) + 'px'; monImg.style.width = _ms; monImg.style.height = _ms; }
+      else { var _ms = Math.min(roundInChap === 2 ? 164 : 150, (window.__SPRITE_ROOM || 150)) + 'px'; monImg.style.width = _ms; monImg.style.height = _ms; }
       hp.classList.toggle('boss', s === 2);
       if (hp.parentElement) hp.parentElement.classList.toggle('boss', s === 2);
       monTag.textContent = (s === 2 ? '👑 BOSS · ' : '') + m.n[s - 1] + (isShiny ? ' ✨異色' : '');
@@ -3241,8 +3280,10 @@
     /* 越長越大：同一隻寵物在高階時上場更有氣勢 */
     var PET_GROW = [0.80, 0.90, 1.0, 1.12, 1.24];
     var pg = PET_GROW[petInfo.s] || 1;
-    petImg.style.width = Math.round(150 * pg) + 'px';
-    petImg.style.height = Math.round(150 * pg) + 'px';
+    petImg.dataset.pg = pg;      /* 尺寸交給 fitFighters()：依戰鬥區高度算，手機短畫面才不會被切 */
+    petImg.style.width = '';
+    petImg.style.height = '';
+    fitFighters();
     document.getElementById('petTag').textContent = petInfo.n || '火苗龍';
 
     function petSay(key, opts) {
