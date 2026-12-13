@@ -204,7 +204,18 @@
     b.textContent = text;
     var r = anchor.getBoundingClientRect(), pr = host.getBoundingClientRect();
     b.style.left = (r.left - pr.left + r.width / 2) + 'px';
-    b.style.top = (r.top - pr.top - 6) + 'px';
+    /* 氣泡是 translate(-50%,-100%)：貼在寵物頭頂上方。手機戰鬥區很矮時會跑到戰鬥框外面，
+       被上方的頂欄／戰鬥框蓋掉（只露出一塊白影），所以夾在「戰鬥框」內 */
+    var bh = b.offsetHeight || 36;
+    var topPx = r.top - pr.top - 6;
+    var ar = document.getElementById('arena');
+    if (ar) {
+      var at = ar.getBoundingClientRect().top - pr.top;
+      if (topPx - bh < at + 4) topPx = at + 4 + bh;
+    } else if (topPx - bh < 6) {
+      topPx = bh + 6;
+    }
+    b.style.top = topPx + 'px';
     b.classList.add('on');
     clearTimeout(b._t);
     b._t = setTimeout(function () { b.classList.remove('on'); }, opts.ms || holdMs(text));
