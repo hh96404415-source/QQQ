@@ -118,3 +118,59 @@ body, button, input, select, textarea {
 #progTxt           { font-size: 14px !important; }
 .chipBtn           { font-size: 22px !important; }
 #btnShow, #btnRedo { font-size: 15px !important; }
+
+/* ── 手機（橫放手機／小平板豎放）：上面那套「大字」是為 iPad 調的，
+   在 390px 高的手機上會把版面撐爆（選項被切、題目看不到）。
+   這裡整批收回來；iPad（1024×768 以上）不會命中，維持原本的大字。 */
+@media (max-width: 900px), (max-height: 560px) {
+  /* 挑戰頁 */
+  #qText             { font-size: 21px !important; }
+  #qText.long        { font-size: 17px !important; line-height: 1.35 !important; }
+  #qText.xlong       { font-size: 15px !important; line-height: 1.4 !important; }
+  .opt               { font-size: 17px !important; padding: 7px 7px !important; }
+  #feedback          { font-size: 12px !important; }
+  #qMeta             { font-size: 10.5px !important; }
+  #topbar h1         { font-size: 16px !important; }
+  #stars             { font-size: 14px !important; }
+  .fighter .tag      { font-size: 11px !important; }
+  #padHead b         { font-size: 13px !important; }
+  #padHead span      { font-size: 11px !important; }
+  #unitBtn           { font-size: 11px !important; padding: 3px 10px !important; }
+  .dmg               { font-size: 26px !important; }
+  #combo             { font-size: 12px !important; }
+  #unitPanel h2, #qaPanel h2, #dexPanel h2 { font-size: 15px !important; }
+  .unitItem          { font-size: 12.5px !important; }
+  .dexCell .nm       { font-size: 11px !important; }
+
+  /* 寵物社區 */
+  .gtitle            { font-size: 18px !important; }
+  .gsub              { font-size: 12px !important; }
+  #panel .name       { font-size: 20px !important; }
+  #panel .form       { font-size: 13px !important; }
+  #panel .mood       { font-size: 14px !important; }
+  #panel button      { font-size: 15px !important; padding: 8px 12px !important; }
+  #panel .ptxt       { font-size: 12px !important; }
+  .chip .nm          { font-size: 12px !important; }
+  #farmHint          { font-size: 13px !important; }
+  .pet .bubble       { font-size: 13px !important; }
+  #kidName           { font-size: 14px !important; }
+  #kidPanel p        { font-size: 12px !important; }
+  #kidBtns button    { font-size: 13px !important; }
+  .cgTitle           { font-size: 24px !important; }
+  .cgSub             { font-size: 14px !important; }
+  .cgHint            { font-size: 12px !important; }
+
+  /* 遊樂場 */
+  #title             { font-size: 16px !important; }
+  #picker h2         { font-size: 18px !important; }
+  #picker p          { font-size: 12px !important; }
+  .gcard .nm         { font-size: 16px !important; }
+  .gcard .ds         { font-size: 11px !important; }
+  .gcard .tg         { font-size: 11px !important; }
+  #gameTitle         { font-size: 16px !important; }
+  #status            { font-size: 14px !important; }
+  .dbtn              { font-size: 11px !important; padding: 6px 0 !important; }
+  .btn               { font-size: 12px !important; padding: 8px 0 !important; }
+  #ovMsg             { font-size: 18px !important; }
+  #ovSub             { font-size: 12px !important; }
+}

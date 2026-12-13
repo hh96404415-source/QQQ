@@ -521,9 +521,21 @@
     #feedback{font-size:11px;min-height:13px;margin-top:3px}
     #scoreBoard{gap:5px;padding:5px 5px 0}
   }
+  /* 小螢幕寫字題：手寫板整個浮到畫面中央放大
+     原本右欄只有 140px 寬、padBody 只有 66px 高 → 田字格被裁到看不見（手機根本寫不了）。
+     寫完最後一筆會自動出擊，所以浮層蓋住題目卡沒關係。 */
+  @media (max-width:900px), (max-height:600px){
+    #padPane:not(.noPad) #padBody{
+      position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
+      width:min(94vw,560px);height:min(76vh,440px);margin:0;z-index:96;border-radius:16px;
+      outline:3px solid rgba(251,191,36,.6);
+      box-shadow:0 18px 60px rgba(0,0,0,.82), 0 0 0 100vmax rgba(3,7,15,.8);
+    }
+    #padPane:not(.noPad) #hzWrap{padding:10px}
+  }
 </style>
-<link rel="stylesheet" href="fonts/theme.css">
-<script>window.__VER__="3.9.3";</script><style>*{touch-action:manipulation}</style></head>
+<link rel="stylesheet" href="fonts/theme.css?v=3.9.4">
+<script>window.__VER__="3.9.4";</script><style>*{touch-action:manipulation}</style></head>
 <body>
 <div id="app">
   <div id="topbar">
@@ -2501,7 +2513,7 @@
         lucky = false;   /* 寫字題不算幸運題 */
         var _qc0 = document.getElementById('quizCard'); if (_qc0) _qc0.classList.remove('luckyGlow');
         qText.textContent = '請寫出「' + q.ch + '」';
-        fb.textContent = '在右邊田字格照著灰線寫';
+        fb.textContent = '照著灰線，一筆一筆寫';
         showHanziWhenReady(q);
       } else {
         optionsEl.style.display = '';
@@ -2686,6 +2698,20 @@
       });
     }
 
+    /* 轉向／改視窗大小時田字格要重算（手機上它是浮層，尺寸跟著螢幕變） */
+    var _hzResizeT = 0;
+    window.addEventListener('resize', function () {
+      if (!q || q.type !== 'hanzi') return;
+      clearTimeout(_hzResizeT);
+      _hzResizeT = setTimeout(function () {
+        if (q && q.type === 'hanzi') showHanzi(q.ch);
+      }, 260);
+    });
+    window.addEventListener('orientationchange', function () {
+      if (!q || q.type !== 'hanzi') return;
+      setTimeout(function () { if (q && q.type === 'hanzi') showHanzi(q.ch); }, 420);
+    });
+
     function clearHanzi(){
       if (hzWriter){
         try { hzWriter.cancelQuiz(); } catch (e) {}
@@ -2717,7 +2743,7 @@
         if (!q || q !== qq) return;                   /* 已經換題了 */
         if (ok && window.HWD[qq.ch]) {
           showHanzi(qq.ch);
-          fb.textContent = '在右邊田字格照著灰線寫';
+          fb.textContent = '照著灰線，一筆一筆寫';
         } else {
           var pool = (window.HWLV && window.HWLV[0]) || [];
           var alt = pool[Math.floor(Math.random() * Math.max(1, pool.length))];
