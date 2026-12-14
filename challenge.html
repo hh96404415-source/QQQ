@@ -561,8 +561,8 @@
     #padPane:not(.noPad) #hzWrap{padding:10px}
   }
 </style>
-<link rel="stylesheet" href="fonts/theme.css?v=3.9.8">
-<script>window.__VER__="3.9.8";</script><style>*{touch-action:manipulation}</style></head>
+<link rel="stylesheet" href="fonts/theme.css?v=3.10.0">
+<script>window.__VER__="3.10.0";</script><style>*{touch-action:manipulation}</style></head>
 <body>
 <div id="app">
   <div id="topbar">
@@ -746,17 +746,17 @@
   </div>
 </div>
 
-<script src="hw/hanzi-writer.min.js?v=3.9.8"></script>
-<script src="hw/hwlist.js?v=3.9.8"></script>
-<script src="hw/hwdata1.js?v=3.9.8"></script>
-<script src="petlang.js?v=3.9.8"></script>
-<script src="snd.js?v=3.9.8"></script>
-<script src="juice.js?v=3.9.8"></script>
-<script src="motion.js?v=3.9.8"></script>
-<script src="player.js?v=3.9.8"></script>
-<script src="time.js?v=3.9.8"></script>
-<script src="qb.js?v=3.9.8"></script>
-<script src="qa-audio.js?v=3.9.8"></script>
+<script src="hw/hanzi-writer.min.js?v=3.10.0"></script>
+<script src="hw/hwlist.js?v=3.10.0"></script>
+<script src="hw/hwdata1.js?v=3.10.0"></script>
+<script src="petlang.js?v=3.10.0"></script>
+<script src="snd.js?v=3.10.0"></script>
+<script src="juice.js?v=3.10.0"></script>
+<script src="motion.js?v=3.10.0"></script>
+<script src="player.js?v=3.10.0"></script>
+<script src="time.js?v=3.10.0"></script>
+<script src="qb.js?v=3.10.0"></script>
+<script src="qa-audio.js?v=3.10.0"></script>
 <script>
   /* 手寫板：先做基本 canvas 繪圖（自由畫），之後再研究算式格 */
   (function () {
@@ -1963,6 +1963,58 @@
       for (var i = 0; i < MATH_UNITS.length; i++) if (MATH_UNITS[i].id === id) return MATH_UNITS[i];
       return MATH_UNITS[0];
     }
+
+    /* ══════════ 家長設定的「學習內容」（家長頁 → 孩子個人頁） ══════════
+       LEARN_UNITS: 陣列＝只准用這些單元；null 或空＝全部開放（維持舊行為）。
+       LEARN_GRADE: 只設定年級時（未剔單元）→ 只准該年級的單元。
+       LEARN_UNITS 與 LEARN_GRADE 由挑戰頁的 myStatus 取得。 */
+    var LEARN_UNITS = null;
+    var LEARN_GRADE = 0;
+    function learnGradeNum() {
+      var g = String(LEARN_GRADE || '');
+      var m = g.toUpperCase().match(/^(?:P|G)?([123])/);
+      if (m) return Number(m[1]);
+      if (/一/.test(g)) return 1;
+      if (/二/.test(g)) return 2;
+      if (/三/.test(g)) return 3;
+      return 0;
+    }
+    function unitAllowed(u) {
+      if (!u) return false;
+      var list = LEARN_UNITS;
+      if (list && list.length) return list.indexOf(u.id) >= 0;
+      var g = learnGradeNum();
+      if (g) return (u.g || 0) === g;
+      return true;
+    }
+    function learnActive() {
+      return !!(LEARN_UNITS && LEARN_UNITS.length) || learnGradeNum() > 0;
+    }
+    function subjectAllowed(slot) {
+      if (!learnActive()) return true;
+      for (var i = 0; i < MATH_UNITS.length; i++) {
+        var u = MATH_UNITS[i];
+        if (!unitAllowed(u)) continue;
+        if (u.id === 'mix_all') return true;
+        if ((u.subj || 'math') === slot) return true;
+      }
+      return false;
+    }
+    function applyLearnCfg(learn) {
+      LEARN_UNITS = (learn && Array.isArray(learn.units) && learn.units.length) ? learn.units.slice() : null;
+      LEARN_GRADE = (learn && learn.grade) || '';
+      var first = null;
+      if (learnActive()) {
+        for (var i = 0; i < MATH_UNITS.length; i++) {
+          if (unitAllowed(MATH_UNITS[i])) { first = MATH_UNITS[i].id; break; }
+        }
+        /* 設定不覆蓋任何現有單元（例如設定成 P6）→ 不限制，避免孩子完全沒題 */
+        if (!first) { LEARN_UNITS = null; LEARN_GRADE = ''; }
+      }
+      if (first && !unitAllowed(unitById(curUnit))) curUnit = first;
+      try { paintUnitBtn(); renderUnitList(); } catch (e) {}
+    }
+    window.__learn = { get units() { return LEARN_UNITS; }, get grade() { return LEARN_GRADE; }, apply: applyLearnCfg };
     function gradeName(g) { return g === 1 ? '一年級' : g === 2 ? '二年級' : '三年級'; }
     function paintUnitBtn() {
       var u = unitById(curUnit);
@@ -2203,10 +2255,12 @@
       var subj = MIX_SUBJ[mixStep % 3];
       mixStep++;
       var pool = MATH_UNITS.filter(function (u) {
+        if (!unitAllowed(u)) return false;
         if (subj === 'zh') return u.subj === 'zh';
         if (subj === 'en') return u.subj === 'en';
         return !u.subj && u.id !== 'mix_all';
       });
+      if (!pool.length) pool = MATH_UNITS.filter(function (u) { return unitAllowed(u) && u.id !== 'mix_all'; });
       if (!pool.length) pool = MATH_UNITS.filter(function (u) { return u.id !== 'mix_all'; });
       return pool[Math.floor(Math.random() * pool.length)];
     }
@@ -2312,8 +2366,11 @@
     }
     function unitOfSubject(subj, g) {
       var pool = MATH_UNITS.filter(function (u) {
-        return u.id !== 'mix_all' && (u.subj || 'math') === subj && (!g || u.g === g);
+        return unitAllowed(u) && u.id !== 'mix_all' && (u.subj || 'math') === subj && (!g || u.g === g);
       });
+      if (!pool.length) {
+        pool = MATH_UNITS.filter(function (u) { return unitAllowed(u) && u.id !== 'mix_all' && (u.subj || 'math') === subj; });
+      }
       if (!pool.length) {
         pool = MATH_UNITS.filter(function (u) { return u.id !== 'mix_all' && (u.subj || 'math') === subj; });
       }
@@ -2367,9 +2424,11 @@
 
     /* 單元選擇面板 */
     function renderUnitList() {
-      var html = '<div style="font-size:12px;line-height:1.5;opacity:.72;margin:2px 2px 10px">選哪一個只決定<span style="font-weight:700">難度（年級）</span>；每一題會自動輪流出 <b>英文 → 中文 → 數學</b>，三科都會練到。</div>';
+      var html = learnActive()
+        ? '<div style="font-size:12px;line-height:1.5;opacity:.72;margin:2px 2px 10px">家長已設定你的學習內容：下面只會列出可選的單元。</div>'
+        : '<div style="font-size:12px;line-height:1.5;opacity:.72;margin:2px 2px 10px">選哪一個只決定<span style="font-weight:700">難度（年級）</span>；每一題會自動輪流出 <b>英文 → 中文 → 數學</b>，三科都會練到。</div>';
       /* 英文自己一區，排最前面（中文寫字是每 3 題自動出現，不列在這裡） */
-      var mix = MATH_UNITS.filter(function (u) { return u.id === 'mix_all'; });
+      var mix = MATH_UNITS.filter(function (u) { return u.id === 'mix_all' && unitAllowed(u); });
       if (mix.length) {
         html += '<div class="unitGrade mix">綜合 Balanced</div><div class="unitRow">';
         mix.forEach(function (u) {
@@ -2377,7 +2436,7 @@
         });
         html += '</div>';
       }
-      var zh = MATH_UNITS.filter(function (u) { return u.subj === 'zh'; });
+      var zh = MATH_UNITS.filter(function (u) { return u.subj === 'zh' && unitAllowed(u); });
       if (zh.length) {
         html += '<div class="unitGrade zh">中文 Chinese</div><div class="unitRow">';
         zh.forEach(function (u) {
@@ -2385,7 +2444,7 @@
         });
         html += '</div>';
       }
-      var en = MATH_UNITS.filter(function (u) { return u.subj === 'en'; });
+      var en = MATH_UNITS.filter(function (u) { return u.subj === 'en' && unitAllowed(u); });
       if (en.length) {
         html += '<div class="unitGrade en">英文 English</div><div class="unitRow">';
         en.forEach(function (u) {
@@ -2394,9 +2453,12 @@
         html += '</div>';
       }
       [1, 2, 3].forEach(function (g) {
+        var pool = MATH_UNITS.filter(function (u) {
+          return u.g === g && u.subj !== 'en' && u.subj !== 'zh' && unitAllowed(u);
+        });
+        if (!pool.length) return;
         html += '<div class="unitGrade">' + gradeName(g) + '</div><div class="unitRow">';
-        MATH_UNITS.forEach(function (u) {
-          if (u.g !== g || u.subj === 'en' || u.subj === 'zh') return;
+        pool.forEach(function (u) {
           html += '<button class="unitItem' + (u.id === curUnit ? ' on' : '') + '" data-id="' + u.id + '">' + u.name + '</button>';
         });
         html += '</div>';
@@ -2626,7 +2688,9 @@
       qNum++;
       qLogT0 = Date.now();
       clearHanzi();
-      var slot = SUBJ_ORDER[subjStep % 3];
+      var order = SUBJ_ORDER.filter(subjectAllowed);
+      if (!order.length) order = SUBJ_ORDER;
+      var slot = order[subjStep % order.length];
       subjStep++;
       var isHanzi = (slot === 'zh') && window.HWLV && window.HanziWriter && ((zhSlot++ % 2) === 1);
       if (isHanzi) { q = makeHanziQ(); paintQ(); qaEnsureAll(); return; }
@@ -3407,6 +3471,10 @@
       if (!qaOn()) return;
       qaPost({ action: 'myStatus', user_id: qaCfg.uid }, function (err, d) {
         if (err || !d || !d.ok) return;
+        try {
+          var lc = d.learn || null;
+          applyLearnCfg(lc ? { units: lc.units, grade: lc.grade || d.grade || '' } : (d.grade ? { units: [], grade: d.grade } : null));
+        } catch (e) {}
         if (typeof d.coins === 'number') { coins = d.coins; serverCoins = d.coins; paintScoreTime(); }
         var ss = d.session || {};
         playLeftSec = (ss.mode === 'free' && ss.remaining_sec > 0) ? ss.remaining_sec : 0;
@@ -4162,6 +4230,6 @@ window.addEventListener('load', function () {
   }, true);
 })();
 </script>
-<script src="orient.js?v=3.9.8"></script>
+<script src="orient.js?v=3.10.0"></script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script></body>
 </html>

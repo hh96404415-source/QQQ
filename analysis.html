@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="三問">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.92em%22 font-size=%2292%22%3E%F0%9F%90%B2%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="fonts/theme.css?v=3.9.8">
+<link rel="stylesheet" href="fonts/theme.css?v=3.10.0">
 <style>
   *{box-sizing:border-box}
   html,body{margin:0;padding:0;background:#060a11;color:#e8eefc;
@@ -93,9 +93,53 @@
     #gradeCard{grid-template-columns:72px 1fr}
     #gradeBig{width:72px;height:72px;font-size:30px}
     .stats{grid-template-columns:repeat(2,1fr)}
+    #wkStats{grid-template-columns:repeat(2,1fr)}
   }
+
+  /* ── 本週報告（沿用 report-lib.js 的措辭） ── */
+  #weeklyCard{border-left:5px solid #fbbf24;background:rgba(251,191,36,.06)}
+  #wkBig{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  #wkBig .n{font-size:38px;font-weight:900;color:#fbbf24;line-height:1}
+  #wkBig .t{font-size:14px;font-weight:800;color:#94a3b8}
+  #wkVerdict{padding:12px 15px;border-radius:12px;background:rgba(251,191,36,.10);
+    border-left:5px solid #fbbf24;font-size:15.5px;font-weight:800;color:#fde68a;line-height:1.6}
+  #wkStats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:14px}
+  .sk{display:flex;gap:13px;padding:13px 0;border-top:1px solid rgba(255,255,255,.07)}
+  .sk:first-of-type{border-top:none}
+  .sk .idx{flex:0 0 26px;height:26px;border-radius:8px;background:rgba(255,255,255,.07);color:#94a3b8;
+    font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center}
+  .sk .hd{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .sk .nm{font-size:16px;font-weight:900;color:#f8fafc}
+  .sk .rt{font-size:12.5px;font-weight:800;color:#94a3b8}
+  .sk .why{font-size:13px;color:#94a3b8;line-height:1.6;margin-top:6px}
+  .sk .do{font-size:14px;font-weight:800;color:#cbd5e1;line-height:1.6;margin-top:4px}
+  .sk .ok{font-size:12.5px;font-weight:800;color:#86efac;margin-top:5px}
+  #wkWork{border-left:5px solid #22c55e;background:rgba(34,197,94,.08);border-radius:12px;padding:12px 14px}
+  #wkWork .do{font-size:17px;font-weight:900;color:#bbf7d0;line-height:1.6}
+  #wkWork .why{font-size:13px;color:#94a3b8;line-height:1.7;margin-top:6px}
+  #wkWork .ok{margin-top:8px;font-size:13px;font-weight:800;color:#86efac}
+  #wkWork .only{font-size:12px;font-weight:800;color:#64748b;margin-top:5px}
+  #confList{margin:0;padding-left:18px}
+  #confList li{font-size:13.5px;line-height:1.8;color:#cbd5e1}
+  .none{font-size:13.5px;color:#86efac;font-weight:800}
+
+  /* ── 學習內容設定 ── */
+  #learnCard{border-left:5px solid #a78bfa;background:rgba(167,139,250,.07)}
+  .lgroup{margin-top:12px}
+  .lgroup .gh{font-size:12.5px;font-weight:900;color:#c4b5fd;letter-spacing:.08em;margin-bottom:7px}
+  .lchips{display:flex;flex-wrap:wrap;gap:7px}
+  .lchip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#dbe4f3;
+    padding:7px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.14);
+    background:rgba(8,13,24,.5);cursor:pointer}
+  .lchip input{width:16px;height:16px;accent-color:#a78bfa;margin:0}
+  .lrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .lrow select{font:inherit;font-size:14px;font-weight:900;padding:8px 10px;border-radius:10px;
+    background:rgba(8,13,24,.7);color:#e2e8f0;border:1px solid rgba(255,255,255,.16)}
+  .lbtns{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:14px}
+  .lbtns .btn{padding:10px 16px}
+  #learnMsg{font-size:13px;font-weight:800;color:#86efac}
 </style>
-<script>window.__VER__="3.9.8";</script><style>*{touch-action:manipulation}</style></head>
+<script>window.__VER__="3.10.0";</script><style>*{touch-action:manipulation}</style></head>
 <body>
 <div id="wrap">
   <div class="top">
@@ -109,10 +153,36 @@
   </div>
 </div>
 
-<script src="parent-admin.js?v=3.9.8"></script>
+<script src="report-lib.js?v=3.10.0"></script>
+<script src="parent-admin.js?v=3.10.0"></script>
 <script>
 'use strict';
-var ITEMS = [], CFG = {}, NAME = '', LEVELTXT = '';
+var ITEMS = [], CFG = {}, NAME = '', LEVELTXT = '', REPORT = null, LEARN = null;
+
+/* 挑戰頁可選單元（同 challenge.html 的 MATH_UNITS 對齊；學習內容設定用） */
+var UNITS = [
+  { id: 'p1_add10', g: 1, s: 'math', n: '10 以內加法' }, { id: 'p1_sub10', g: 1, s: 'math', n: '10 以內減法' },
+  { id: 'p1_add20', g: 1, s: 'math', n: '20 以內加法（進位）' }, { id: 'p1_sub20', g: 1, s: 'math', n: '20 以內減法（退位）' },
+  { id: 'p1_cmp', g: 1, s: 'math', n: '比大小' }, { id: 'p1_seq', g: 1, s: 'math', n: '數數（下一個）' },
+  { id: 'p1_word', g: 1, s: 'math', n: '應用題（加減）' }, { id: 'p1_fill', g: 1, s: 'math', n: '填空（求未知）' },
+  { id: 'p2_add100', g: 2, s: 'math', n: '兩位數加法' }, { id: 'p2_sub100', g: 2, s: 'math', n: '兩位數減法' },
+  { id: 'p2_mul', g: 2, s: 'math', n: '乘法表 2–9' }, { id: 'p2_div', g: 2, s: 'math', n: '除法（整除）' },
+  { id: 'p2_word', g: 2, s: 'math', n: '應用題（乘除）' }, { id: 'p2_wordcmp', g: 2, s: 'math', n: '應用題（相差）' },
+  { id: 'p2_money', g: 2, s: 'math', n: '錢幣' }, { id: 'p2_op', g: 2, s: 'math', n: '選運算符' },
+  { id: 'p3_add1000', g: 3, s: 'math', n: '三位數加法' }, { id: 'p3_sub1000', g: 3, s: 'math', n: '三位數減法' },
+  { id: 'p3_mul2x1', g: 3, s: 'math', n: '兩位數 × 一位數' }, { id: 'p3_div2', g: 3, s: 'math', n: '兩位數 ÷ 一位數' },
+  { id: 'p3_word', g: 3, s: 'math', n: '應用題（兩步）' }, { id: 'p3_wordavg', g: 3, s: 'math', n: '應用題（平均）' },
+  { id: 'p3_clock', g: 3, s: 'math', n: '時間' }, { id: 'p3_frac', g: 3, s: 'math', n: '分數' },
+  { id: 'e1_abc', g: 1, s: 'en', n: '字母大小寫' }, { id: 'e1_word', g: 1, s: 'en', n: '看圖選字' },
+  { id: 'e1_color', g: 1, s: 'en', n: '顏色' }, { id: 'e1_num', g: 1, s: 'en', n: '數字' },
+  { id: 'e2_word', g: 2, s: 'en', n: '中譯英' }, { id: 'e2_spell', g: 2, s: 'en', n: '拼字填空' },
+  { id: 'e2_plural', g: 2, s: 'en', n: '單複數' }, { id: 'e2_prep', g: 2, s: 'en', n: '介詞' },
+  { id: 'e2_sent', g: 2, s: 'en', n: '句子填空' }, { id: 'e3_sent', g: 3, s: 'en', n: '短句理解' },
+  { id: 'c1_fanyi', g: 1, s: 'zh', n: '相反詞' }, { id: 'c1_liangci', g: 1, s: 'zh', n: '量詞' },
+  { id: 'c1_biaodian', g: 1, s: 'zh', n: '標點符號' }, { id: 'c2_ciyu', g: 2, s: 'zh', n: '詞語填空' },
+  { id: 'c2_zaoju', g: 2, s: 'zh', n: '排詞成句' },
+  { id: 'mix_all', g: 0, s: 'mix', n: '綜合（中英數）' }
+];
 var PARAMS = (function(){
   var o = {};
   location.search.replace(/^\?/, '').split('&').forEach(function(kv){
@@ -237,6 +307,11 @@ function paint(){
 
   var html = '';
 
+  /* 0 本週報告（同家庭頁共用 report-lib.js） */
+  html += '<section class="card" id="weeklyCard">' +
+    '<div class="kicker">本週學習報告</div><h2>呢個星期點樣</h2>' +
+    '<div id="weeklyBox"><div class="why">讀取中…</div></div></section>';
+
   /* 1 綜合評級 */
   html += '<section class="card" id="gradeCard">' +
     '<div id="gradeBig" style="' + (g.g === 'A' ? 'border-color:rgba(34,197,94,.6);background:rgba(34,197,94,.14);color:#86efac'
@@ -302,6 +377,11 @@ function paint(){
   }
   html += '</section>';
 
+  /* 4b 學習內容設定（挑戰頁只會出這裡剔選的單元） */
+  html += '<section class="card" id="learnCard">' +
+    '<div class="kicker">學習內容設定</div><h2>挑戰頁出什麼題（這個孩子專屬）</h2>' +
+    '<div id="learnBox"><div class="why">讀取中…</div></div></section>';
+
   /* 5 技能表 */
   html += '<section class="card"><div class="kicker">技能</div><h2>逐個技能（樣本少的排最後）</h2>';
   if (!skList.length){ html += '<div class="why">未有資料。</div>'; }
@@ -352,7 +432,147 @@ function paint(){
     '年級水平要嘛用登記年級，要嘛用上面三科掌握度判斷；題庫暫時沒有把每條技能對應到「小幾」的對照表。</div></section>';
 
   body.innerHTML = html;
+  renderWeekly(REPORT);
+  renderLearn();
 }
+
+/* ── 本週報告（A/B/C/D，措辭來自 report-lib.js） ── */
+function renderWeekly(r){
+  var box = document.getElementById('weeklyBox');
+  if (!box) return;
+  if (!r){
+    box.innerHTML = '<div class="why">讀取中…</div>';
+    return;
+  }
+  var name = r.display_name || NAME || '小朋友';
+  var sk = sortedSkills(r.skills);
+  var pick = sk.filter(function (s) { return s.tag !== '穩'; })[0] || sk[0];
+  var top = sk.slice(0, 3);
+  var h = '';
+  h += '<div id="wkBig"><span class="n">' + (r.n || 0) + '</span>' +
+    '<span class="t">題 · 本週（' + (r.days || 0) + ' 日）</span>' +
+    '<span class="n" style="margin-left:14px">' + (r.rate || 0) + '%</span>' +
+    '<span class="t">首答正確</span></div>';
+  h += '<div id="wkVerdict">' + esc(verdictOf_(r.rate || 0, r.medSec || 0, r.n || 0)) + '</div>';
+  h += '<div id="wkStats">' +
+    '<div class="stat"><div class="k">做題日數</div><div class="v">' + (r.daysActive || 0) + '<small> 日</small></div></div>' +
+    '<div class="stat"><div class="k">中位用時</div><div class="v">' + (r.medSec || 0) + '<small> 秒</small></div></div>' +
+    '<div class="stat"><div class="k">本週題數</div><div class="v">' + (r.n || 0) + '<small> 題</small></div></div>' +
+    '<div class="stat"><div class="k">粗心（第2次答對）</div><div class="v">' + ((r.summary && r.summary.careless) || 0) + '<small> 題</small></div></div>' +
+    '</div>';
+  h += '<h2 style="margin-top:18px">今晚可以做的一件事</h2>';
+  if (!pick){
+    h += '<div id="wkWork"><div class="do">今週未有足夠數據，今晚照常練一組就好。</div></div>';
+  } else {
+    h += '<div id="wkWork">' +
+      '<div class="do">' + esc(pick.act.do) + '</div>' +
+      '<div class="why">' + esc(SKILL_NAME[pick.skill] || pick.subject) + '：' + esc(pick.act.why) + '</div>' +
+      '<div class="ok">✅ 點樣算過關：' + esc(pick.act.ok) + '</div>' +
+      '<div class="only">只做呢一件就夠。做完成件事收工，唔使加碼。</div></div>';
+  }
+  h += '<h2 style="margin-top:18px">呢三個位最值得練</h2>';
+  h += (top.length ? top.map(function (s, i) {
+    return '<div class="sk"><div class="idx">' + (i + 1) + '</div><div class="body">' +
+      '<div class="hd"><span class="nm">' + esc(SKILL_NAME[s.skill] || s.subject) + '</span>' +
+      '<span class="pill tag-' + tagIdx(s.tag) + '">' + esc(s.tag) + '</span>' +
+      '<span class="rt">' + s.rate + '% · ' + s.n + ' 題 · ' + s.sec + ' 秒</span></div>' +
+      '<div class="why">' + esc(s.act.why) + '</div>' +
+      '<div class="do">今晚：' + esc(s.act.do) + '</div>' +
+      '<div class="ok">✅ ' + esc(s.act.ok) + '</div></div></div>';
+  }).join('') : '<div class="why">未有足夠數據。</div>');
+
+  var notes = [];
+  if (!r.n) notes.push('呢位小朋友今個星期仲未開始做題 —— 先由「10 以內加法」開始，做 5 題就夠。');
+  else if (r.n < 6) notes.push('今週只有 ' + r.n + ' 題 —— 樣本太少，下面嘅結論只能當「方向」，唔好當「判決」。');
+  if (((r.summary && r.summary.wrong) || 0) >= 2) notes.push('答錯 ' + r.summary.wrong + ' 題' + (r.summary.fastWrong ? '（其中 ' + r.summary.fastWrong + ' 題 3 秒內就答，多數係猜）' : '') + '：今晚陪佢慢慢讀一次題目。');
+  var weak = sk.filter(function (s) { return s.n >= 3 && s.rate < 60; })[0];
+  if (weak) notes.push('「' + (SKILL_NAME[weak.skill] || weak.subject) + '」' + weak.rate + '%（' + weak.n + ' 題）—— 呢個係最值得花時間嘅一項。');
+  if ((r.daysActive || 0) >= 5) notes.push('一星期有 ' + r.daysActive + ' 日都有做，習慣已經成形，保持落去就夠。');
+  if ((r.n || 0) >= 8 && (r.medSec || 0) > 0 && r.medSec < 3) notes.push('中位用時只有 ' + r.medSec + ' 秒 —— 可能係亂按，亦可能係好熟；可以抽一題叫佢講出點計。');
+  h += '<h2 style="margin-top:18px">呢個報告有幾可信</h2>' +
+    (notes.length ? '<ul id="confList">' + notes.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>'
+      : '<div class="none">✅ 今週樣本足夠，冇特別要提醒嘅偏差。</div>') +
+    '<div class="honest">呢個報告只用「' + esc(name) + '」真實答題紀錄計：' + (r.n || 0) + ' 題、' + (r.days || 0) + ' 日。' +
+    '佢唔會評分、唔會排名、唔會同其他小朋友比較 —— 只係同佢自己上星期比。數據有偏差就照講，唔會為咗好睇而修飾。</div>';
+  box.innerHTML = h;
+}
+
+/* ── 學習內容設定（家長／孩子頁面設定，挑戰頁讀取 learn.units） ── */
+function renderLearn(){
+  var box = document.getElementById('learnBox');
+  if (!box) return;
+  if (!window.ParentAdmin || !ParentAdmin.post){
+    box.innerHTML = '<div class="why">後端未連線，暫時改不到學習內容。</div>';
+    return;
+  }
+  var cur = (LEARN && Array.isArray(LEARN.units)) ? LEARN.units : [];
+  var grade = (LEARN && LEARN.grade) || LEVELTXT || '';
+  var h = '<div class="why">剔選後，孩子挑戰頁的「選單元」只會列出這裡揀的單元。' +
+    '<b>全部唔剔＝跟「登記年級」</b>（年級留空＝全部開放）。混合「綜合（中英數）」也可揀。</div>';
+  h += '<div class="lrow"><span style="font-size:13px;font-weight:900;color:#c4b5fd">登記年級</span>' +
+    '<select id="learnGrade">' + ['', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6'].map(function (g) {
+      return '<option value="' + g + '"' + (g === grade ? ' selected' : '') + '>' + (g || '未設定') + '</option>';
+    }).join('') + '</select></div>';
+
+  function chips(list) {
+    return '<div class="lchips">' + list.map(function (u) {
+      return '<label class="lchip"><input type="checkbox" data-unit="' + u.id + '"' +
+        (cur.indexOf(u.id) >= 0 ? ' checked' : '') + '>' + esc(u.n) + '</label>';
+    }).join('') + '</div>';
+  }
+  function group(title, list) {
+    if (!list.length) return '';
+    return '<div class="lgroup"><div class="gh">' + title + '</div>' + chips(list) + '</div>';
+  }
+  h += group('中文 Chinese', UNITS.filter(function (u) { return u.s === 'zh'; }));
+  h += group('英文 English', UNITS.filter(function (u) { return u.s === 'en'; }));
+  h += group('數學（小一）', UNITS.filter(function (u) { return u.s === 'math' && u.g === 1; }));
+  h += group('數學（小二）', UNITS.filter(function (u) { return u.s === 'math' && u.g === 2; }));
+  h += group('數學（小三）', UNITS.filter(function (u) { return u.s === 'math' && u.g === 3; }));
+  h += group('綜合 Balanced', UNITS.filter(function (u) { return u.s === 'mix'; }));
+  h += '<div class="lbtns">' +
+    '<button class="btn ghost" id="learnAll">全選</button>' +
+    '<button class="btn ghost" id="learnNone">全清</button>' +
+    '<button class="btn" id="learnSave">儲存學習內容</button>' +
+    '<span id="learnMsg"></span></div>';
+  box.innerHTML = h;
+}
+
+(function(){
+  var box = document.getElementById('learnBox');
+  if (!box) return;
+  box.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (!t || !t.id) return;
+    if (t.id === 'learnAll' || t.id === 'learnNone') {
+      var on = t.id === 'learnAll';
+      Array.prototype.forEach.call(box.querySelectorAll('input[data-unit]'), function (c) { c.checked = on; });
+      return;
+    }
+    if (t.id === 'learnSave') {
+      var units = [];
+      Array.prototype.forEach.call(box.querySelectorAll('input[data-unit]:checked'), function (c) {
+        units.push(c.getAttribute('data-unit'));
+      });
+      var gr = box.querySelector('#learnGrade');
+      var msg = box.querySelector('#learnMsg');
+      if (msg) msg.textContent = '儲存中…';
+      t.disabled = true;
+      ParentAdmin.post('parentEdit', { user_id: Number(PARAMS.uid), op: 'setLearn', value: { units: units, grade: gr ? gr.value : '' } }, function (err, d) {
+        t.disabled = false;
+        if (err || !d || !d.ok){
+          if (msg) msg.textContent = '✗ ' + ((d && d.error) || err || '儲存失敗');
+          return;
+        }
+        LEARN = d.learn || { units: units, grade: gr ? gr.value : '' };
+        LEVELTXT = LEARN.grade || LEVELTXT;
+        if (msg) msg.textContent = '✓ ' + (d.note || '已儲存') + (units.length ? '' : '（全部開放）');
+      });
+      return;
+    }
+  });
+})();
+
 function stat(k, v, t){
   return '<div class="stat"><div class="k">' + k + '</div><div class="v">' + v + '</div>' +
     (t ? '<div class="t">' + t + '</div>' : '') + '</div>';
@@ -380,8 +600,22 @@ function boot(){
     NAME = d.display_name || ('孩子 ' + uid);
     LEVELTXT = d.level || '';
     document.getElementById('who').innerHTML = esc(NAME) + (LEVELTXT ? '<br>' + esc(LEVELTXT) : '');
-    document.getElementById('title').textContent = '📈 ' + NAME + ' 的成績分析';
+    document.getElementById('title').textContent = '📊 ' + NAME + ' 的學習報告';
     paint();
+    /* 學習內容設定（myStatus 的 learn/grade） */
+    window.ParentAdmin.post('myStatus', { user_id: Number(uid) }, function (e2, s) {
+      if (e2 || !s || !s.ok) return;
+      LEARN = s.learn || null;
+      if (s.grade) LEVELTXT = s.grade;
+      renderLearn();
+    });
+    /* 本週報告（A/B/C/D） */
+    var fid = Number(d.family_id) || 1;
+    window.ParentAdmin.post('reportForParent', { family_id: fid, user_id: String(uid) }, function (e3, r) {
+      if (e3 || !r || !r.ok) return;
+      REPORT = r;
+      renderWeekly(r);
+    });
   });
 }
 boot();

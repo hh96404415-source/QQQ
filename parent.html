@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>📖 家長頁 · 本週學習報告</title>
+<title>🏠 家庭頁 · 三問解鎖</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b1220">
 <meta name="mobile-web-app-capable" content="yes">
@@ -34,105 +34,63 @@
   .whoBtn{font:inherit;font-size:13px;font-weight:900;padding:7px 14px;border-radius:999px;cursor:pointer;
           background:rgba(255,255,255,.06);color:#cbd5e1;border:1px solid rgba(255,255,255,.14)}
   .whoBtn.on{background:rgba(251,191,36,.16);color:#fbbf24;border-color:rgba(251,191,36,.55)}
-  .whoBtn:active{transform:translateY(1px)}
   #toKid{margin-left:6px;font-size:13px;font-weight:900;color:#7dd3fc;text-decoration:none;
          padding:7px 14px;border-radius:999px;border:1px solid rgba(125,211,252,.35);
          background:rgba(125,211,252,.10);white-space:nowrap}
-  #toKid:hover{background:rgba(125,211,252,.18)}
-  #toKid:active{transform:translateY(1px)}
-  #kidPick{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;padding:0 0 10px}
-  #kidPick:empty{display:none}
-  #kidPick button{font:inherit;font-size:13px;font-weight:900;padding:6px 13px;border-radius:999px;cursor:pointer;
-    background:rgba(255,255,255,.05);color:#cbd5e1;border:1px solid rgba(255,255,255,.14)}
-  #kidPick button.on{background:rgba(34,197,94,.18);color:#86efac;border-color:rgba(34,197,94,.55)}
 
-  #mainTabs{position:sticky;top:62px;z-index:9;display:flex;gap:8px;max-width:960px;margin:0 auto;
-            padding:12px 22px 0}
-  .mainTab{font:inherit;font-size:14.5px;font-weight:900;padding:10px 20px;border-radius:999px;cursor:pointer;
-            background:rgba(255,255,255,.06);color:#cbd5e1;border:1px solid rgba(255,255,255,.14)}
-  .mainTab.on{background:rgba(251,191,36,.16);color:#fbbf24;border-color:rgba(251,191,36,.55)}
-  .mainTab:active{transform:translateY(1px)}
-
-  #wrap{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:18px 22px 90px}
+  #wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:18px 22px 90px}
 
   .card{background:rgba(17,26,43,.88);border:1px solid rgba(255,255,255,.09);border-radius:18px;
         padding:20px 22px;margin-bottom:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
   .kicker{font-size:12.5px;font-weight:900;letter-spacing:.16em;color:#64748b}
   h2{margin:6px 0 14px;font-size:21px;font-weight:900;color:#f8fafc}
-
-  /* A 一句總結 */
-  #big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-  #big .n{font-size:44px;font-weight:900;color:#fbbf24;line-height:1}
-  #big .t{font-size:15px;font-weight:800;color:#94a3b8}
-  #verdict{padding:13px 16px;border-radius:12px;background:rgba(251,191,36,.10);
-           border-left:5px solid #fbbf24;font-size:16.5px;font-weight:800;color:#fde68a;line-height:1.6}
-  #stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
-  .stat{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:11px 13px}
-  .stat .k{font-size:12.5px;font-weight:800;color:#64748b}
-  .stat .v{font-size:23px;font-weight:900;color:#e2e8f0;margin-top:3px}
-  .stat .v small{font-size:12px;font-weight:800;color:#94a3b8;margin-left:2px}
-
-  /* B 今晚一件事 */
-  #work{border-left:5px solid #22c55e;background:rgba(34,197,94,.08)}
-  #work .do{font-size:18px;font-weight:900;color:#bbf7d0;line-height:1.65;margin:4px 0 10px}
-  #work .why{font-size:14px;color:#94a3b8;line-height:1.7}
-  #work .ok{margin-top:10px;font-size:13.5px;font-weight:800;color:#86efac}
-  .only{font-size:12.5px;font-weight:800;color:#64748b;margin-top:2px}
-
-  /* C 三個重點 */
-  .sk{display:flex;gap:14px;padding:14px 0;border-top:1px solid rgba(255,255,255,.07)}
-  .sk:first-of-type{border-top:none}
-  .sk .idx{flex:0 0 26px;height:26px;border-radius:8px;background:rgba(255,255,255,.07);
-           color:#94a3b8;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center}
-  .sk .body{flex:1;min-width:0}
-  .sk .hd{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-  .sk .nm{font-size:17px;font-weight:900;color:#f8fafc}
-  .sk .rt{font-size:13px;font-weight:800;color:#94a3b8}
+  .why{font-size:13.5px;color:#94a3b8;line-height:1.7}
+  .honest{font-size:12.5px;color:#94a3b8;line-height:1.75;margin-top:10px;padding-top:10px;
+          border-top:1px dashed rgba(255,255,255,.12)}
   .pill{font-size:12.5px;font-weight:900;padding:3px 10px;border-radius:999px}
   .tag-0{background:rgba(239,68,68,.18);color:#fca5a5}
   .tag-1{background:rgba(249,115,22,.18);color:#fdba74}
   .tag-2{background:rgba(234,179,8,.18);color:#fde047}
   .tag-3{background:rgba(56,189,248,.18);color:#7dd3fc}
   .tag-4{background:rgba(34,197,94,.18);color:#86efac}
-  .sk .why{font-size:13.5px;color:#94a3b8;line-height:1.65;margin-top:7px}
-  .sk .do{font-size:14.5px;font-weight:800;color:#cbd5e1;line-height:1.65;margin-top:5px}
-  .sk .ok{font-size:12.5px;font-weight:800;color:#86efac;margin-top:6px}
 
-  /* D 樣本信心 */
-  #conf{border-left:5px solid #64748b;background:rgba(255,255,255,.03)}
-  #conf li{font-size:14px;line-height:1.8;color:#cbd5e1;margin-left:-12px}
-  #conf .honest{margin-top:12px;font-size:13px;color:#94a3b8;line-height:1.75;
-                padding-top:12px;border-top:1px dashed rgba(255,255,255,.12)}
-  #conf .none{font-size:14px;color:#86efac;font-weight:800}
+  /* ── 孩子一覽 ── */
+  .kidcard{border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px 16px;margin-bottom:12px;
+           background:rgba(255,255,255,.04)}
+  .khd{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:11px}
+  .kav{font-size:26px;line-height:1}
+  .knm{font-size:18px;font-weight:900;color:#f8fafc}
+  .kgr{font-size:12.5px;font-weight:800;color:#94a3b8}
+  .kana{margin-left:auto;font-size:13px;font-weight:900;color:#7dd3fc;text-decoration:none;
+        padding:7px 13px;border-radius:999px;border:1px solid rgba(125,211,252,.35);
+        background:rgba(125,211,252,.1);white-space:nowrap}
+  .kana:active{transform:translateY(1px)}
+  .kstats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+  .ks{background:rgba(8,13,24,.5);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:9px 11px}
+  .ks span{display:block;font-size:12px;font-weight:800;color:#7f8ea8}
+  .ks b{font-size:20px;font-weight:900;color:#e2e8f0}
+  .ks b small{font-size:11.5px;font-weight:800;color:#94a3b8;margin-left:2px}
+  .kverdict{margin-top:10px;font-size:14px;font-weight:800;color:#93c5fd;line-height:1.6}
+  .kmoney{margin-top:7px;font-size:12.5px;font-weight:800;color:#94a3b8;line-height:1.6}
+  .kmoney b{color:#fde68a}
 
-  /* E 娛樂時間 */
-  #timeCard{border-left:5px solid #34d399;background:rgba(52,211,153,.07)}
-  #timeStats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
-  #timeCfg{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  #timeCfg label{font-size:14px;font-weight:800;color:#cbd5e1}
-  #capInput{width:110px;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.15);
-            background:rgba(15,23,42,.8);color:#e2e8f0;font-size:16px;font-weight:900;font-family:inherit}
-  #capSave{appearance:none;border:none;border-radius:10px;padding:9px 16px;font-size:14px;font-weight:900;
-           background:linear-gradient(#34d399,#059669);color:#022c22;cursor:pointer;font-family:inherit}
-  #capSave:active{transform:scale(.96)}
-  #timeNote{margin-top:12px;font-size:13px;color:#94a3b8;line-height:1.7;
-            padding-top:12px;border-top:1px dashed rgba(255,255,255,.12)}
+  /* ── 全域參數 ── */
+  #paramCard{border-left:5px solid #34d399;background:rgba(52,211,153,.07)}
+  .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+  .pf{display:flex;flex-direction:column;gap:5px;background:rgba(8,13,24,.5);
+      border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:10px 12px}
+  .pf span{font-size:12.5px;font-weight:900;color:#93a4c0}
+  .pf input{width:100%;border:none;background:transparent;color:#fde68a;font-size:21px;font-weight:900;
+            font-family:inherit;outline:none;padding:0}
+  .pf em{font-size:11.5px;font-weight:800;color:#64748b;font-style:normal}
+  .pbtns{display:flex;align-items:center;gap:10px;margin-top:12px}
+  #paramSave{appearance:none;border:none;border-radius:11px;padding:10px 18px;font-size:14px;font-weight:900;
+             background:linear-gradient(#34d399,#059669);color:#022c22;cursor:pointer;font-family:inherit}
+  #paramSave:disabled{opacity:.5;cursor:default}
+  #paramSave:active{transform:scale(.96)}
+  #paramMsg{font-size:13px;font-weight:800;color:#86efac}
 
-  /* 最近七天長條 */
-  #week7{display:flex;gap:8px;align-items:flex-end;margin-top:14px;padding-top:14px;
-         border-top:1px dashed rgba(255,255,255,.1)}
-  #week7 .bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
-  #week7 .bd{width:100%;max-width:46px;border-radius:7px 7px 3px 3px;background:rgba(148,163,184,.25)}
-  #week7 .bd.on{background:linear-gradient(180deg,#38bdf8,#0284c7)}
-  #week7 .bn{font-size:12px;font-weight:900;color:#cbd5e1;line-height:1}
-  #week7 .bl{font-size:12px;font-weight:800;color:#64748b;line-height:1}
-
-  #foot{position:fixed;left:0;right:0;bottom:0;z-index:10;text-align:center;
-        background:linear-gradient(90deg,#4c1d95,#6d28d9);color:#ede9fe;
-        font-size:12px;font-weight:800;padding:6px 8px;letter-spacing:.04em}
-  @media(max-width:760px){#wrap{padding:18px 14px 80px}#big .n{font-size:36px}#stats{grid-template-columns:repeat(2,1fr)}}
-
-  /* F 錢與時間（逐個孩子） */
+  /* ── 錢與時間（逐個孩子） ── */
   #moneyCard{border-left:5px solid #fbbf24;background:rgba(251,191,36,.07)}
   .kbox{border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:13px 14px;margin-bottom:11px;
         background:rgba(255,255,255,.04)}
@@ -141,7 +99,7 @@
   .kbox .sub{font-size:12.5px;font-weight:800;color:#94a3b8}
   .kbox .ana{margin-left:auto;font-size:12.5px;font-weight:900;color:#7dd3fc;text-decoration:none;
     padding:6px 11px;border-radius:999px;border:1px solid rgba(125,211,252,.35);background:rgba(125,211,252,.1)}
-  .kgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+  .kgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
   .kf{display:flex;align-items:center;gap:7px;background:rgba(8,13,24,.5);
       border:1px solid rgba(255,255,255,.09);border-radius:11px;padding:6px 9px}
   .kf .lk{font-size:12px;font-weight:900;color:#93a4c0;white-space:nowrap}
@@ -161,6 +119,16 @@
   .kbtns button.onU{background:rgba(56,189,248,.22);color:#7dd3fc;border-color:rgba(56,189,248,.6)}
   .kbox .st{margin-top:9px;font-size:12.5px;font-weight:800;color:#94a3b8;line-height:1.6}
   .kbox .st b{color:#fde68a}
+
+  #foot{position:fixed;left:0;right:0;bottom:0;z-index:10;text-align:center;
+        background:linear-gradient(90deg,#4c1d95,#6d28d9);color:#ede9fe;
+        font-size:12px;font-weight:800;padding:6px 8px;letter-spacing:.04em}
+  @media(max-width:760px){
+    #wrap{padding:18px 14px 80px}
+    .kstats{grid-template-columns:repeat(2,1fr)}
+    .pgrid{grid-template-columns:1fr}
+    .kgrid{grid-template-columns:1fr}
+  }
 
   /* ---- 家長閘 ---- */
   #lock{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;
@@ -182,10 +150,9 @@
   #lockPad button:disabled{visibility:hidden}
   #lockErr{min-height:18px;margin-top:10px;font-size:12px;color:#fca5a5}
   #lockSkip{display:none;margin-top:12px;font-size:12px;color:#7dd3fc;cursor:pointer;text-decoration:underline}
-
 </style>
-<link rel="stylesheet" href="fonts/theme.css?v=3.9.8">
-<script>window.__VER__="3.9.8";</script><style>*{touch-action:manipulation}</style></head>
+<link rel="stylesheet" href="fonts/theme.css?v=3.10.0">
+<script>window.__VER__="3.10.0";</script><style>*{touch-action:manipulation}</style></head>
 <body>
 <div id="lock">
   <div id="lockBox">
@@ -201,89 +168,62 @@
 
 <div id="top">
   <a id="homeBtn" href="index.html" title="回登入頁">🏠</a>
-  <h1>📖 家長頁</h1>
-  <span class="sub">學習報告 · 家庭管理</span>
+  <h1>🏠 家庭頁</h1>
+  <span class="sub">孩子一覽 · 全局參數 · 錢與時間</span>
   <div id="who">
     <span class="whoBtn on" id="whoName">—</span>
   </div>
   <a id="toKid" href="community.html">去小孩那一邊 →</a>
 </div>
-<div id="kidPick"></div>
-
-<div id="mainTabs">
-  <button class="mainTab on" data-view="report">📊 學習報告</button>
-  <button class="mainTab" data-view="manage">⚙️ 家庭管理</button>
-</div>
 
 <div id="wrap">
-  <div id="viewReport">
-  <section class="card">
-    <div class="kicker">A · 一句總結</div>
-    <div id="big"></div>
-    <div id="verdict"></div>
-    <div id="stats"></div>
-    <div id="week7"></div>
+  <section class="card" id="kidsCard">
+    <div class="kicker">👦 孩子一覽</div>
+    <h2>本週學習狀況</h2>
+    <div id="kidsGrid"><div class="why">讀取中…</div></div>
+    <div class="honest">每個孩子的完整報告（A/B/C/D 週報、答題數據、綜合分析、學習內容設定）按「📊 學習報告」入去。</div>
   </section>
 
-  <section class="card" id="work">
-    <div class="kicker">B · 今晚可以做的一件事</div>
-    <div id="workBody"></div>
-  </section>
-
-  <section class="card">
-    <div class="kicker">C · 三個重點</div>
-    <h2>呢三個位最值得練</h2>
-    <div id="skills"></div>
-  </section>
-
-  <section class="card" id="conf">
-    <div class="kicker">D · 樣本信心</div>
-    <h2>呢個報告有幾可信</h2>
-    <ul id="confList"></ul>
-    <div class="honest" id="honest"></div>
-  </section>
-
-  <section class="card" id="timeCard">
-    <div class="kicker">E · 娛樂時間</div>
-    <h2>今日娛樂時間</h2>
-    <div id="timeStats"></div>
-    <div id="timeCfg">
-      <label for="capInput">每日上限（分鐘）</label>
-      <input id="capInput" type="number" min="0" step="5" inputmode="numeric">
-      <button id="capSave">儲存</button>
+  <section class="card" id="paramCard">
+    <div class="kicker">⚙️ 遊戲參數（全家共用）</div>
+    <h2>每日上限 · 答題獎勵 · 匯率</h2>
+    <div class="pgrid">
+      <label class="pf"><span>每日娛樂上限</span><input id="capInput" type="number" min="0" step="5" inputmode="numeric"><em>分鐘／日</em></label>
+      <label class="pf"><span>答對一題</span><input id="perQInput" type="number" min="1" step="1" inputmode="numeric"><em>金幣</em></label>
+      <label class="pf"><span>1 分鐘娛樂</span><input id="rateInput" type="number" min="1" step="1" inputmode="numeric"><em>金幣／分</em></label>
     </div>
-    <div class="honest" id="timeNote"></div>
+    <div class="pbtns">
+      <button id="paramSave">保存全部</button>
+      <span id="paramMsg"></span>
+    </div>
+    <div class="honest" id="paramNote">儲存後即時寫入伺服器，孩子那台下次讀取就會跟新價錢。星星只負責進化，不能換回時間。</div>
   </section>
 
   <section class="card" id="moneyCard">
-    <div class="kicker">F · 錢與時間（逐個孩子直接改）</div>
-    <h2>金幣 · 星星 · 解鎖時間 · 匯率</h2>
+    <div class="kicker">💰 錢與時間（逐個孩子直接改）</div>
+    <h2>金幣 · 星星 · 解鎖時間 · 無限時間</h2>
     <div id="kidMoney"><div class="why">讀取中…</div></div>
-    <div class="honest" id="moneyNote">
-      儲存就直接寫入伺服器（以伺服器為準，孩子那台下次讀取就會看到）。無限時間＝一直解鎖，不會倒數；
-      匯率是「1 分鐘娛樂 = 幾多金幣」，改了之後孩子的商店價錢即刻變。
+    <div class="honest">
+      儲存就直接寫入伺服器（以伺服器為準，孩子那台下次讀取就會看到）。無限時間＝一直解鎖，不會倒數。
     </div>
   </section>
-  </div>
 
-  <div id="viewManage" style="display:none">
   <section class="card" id="adminCard">
-    <div class="kicker">F · 家庭管理</div>
-    <h2>封印 · 成員 · 金幣 · 裝置</h2>
+    <div class="kicker">🔧 家庭管理</div>
+    <h2>封印 · 成員 · 裝置</h2>
     <div id="adminMount"></div>
   </section>
-  </div>
 </div>
 
-<div id="foot">實際紀錄 · 只計小朋友自己的答題，數據不夠就照講</div>
+<div id="foot">家庭頁 · 實際紀錄</div>
 
-<script src="player.js?v=3.9.8"></script>
-<script src="time.js?v=3.9.8"></script>
-<script src="parent-admin.js?v=3.9.8"></script>
+<script src="report-lib.js?v=3.10.0"></script>
+<script src="player.js?v=3.10.0"></script>
+<script src="time.js?v=3.10.0"></script>
+<script src="parent-admin.js?v=3.10.0"></script>
 
 <script>
-/* ── 家長入口：用「家庭家長 PIN」登入，回傳這個家庭的孩子名單 ──
-   不再依賴「這台裝置剛好有小孩登入」，也不在本機自設 PIN。 */
+/* ── 家長入口：用「家庭家長 PIN」登入，回傳這個家庭的孩子名單 ── */
 (function(){
   var GAS_URL='https://script.google.com/macros/s/AKfycbydbycnfQsKkirktxFhKOB9p847SlW3e7Jd8oudLykEgkh_zp4ATPde4XIc476JcWNl/exec';
   var KEY='dsh_parent_sess', DAY=86400000;
@@ -326,7 +266,6 @@
     busy=true; err.textContent=''; hint.textContent='驗證中…';
     post({action:'parentLogin', pin:buf}, function(er,d){
       if(er||!d||!d.ok){
-        // 不是家長 PIN → 試開發者 PIN（GAS devOverview 只在 PIN 對時回 ok）
         post({action:'devOverview', dev_pin:buf}, function(er2,d2){
           busy=false;
           if(er2||!d2||!d2.ok){
@@ -354,9 +293,7 @@
       if(k==='←'){ buf=buf.slice(0,-1); paint(); return; }
       if(buf.length>=8) return;
       buf+=k; paint();
-      if(buf.length===8){
-        setTimeout(done,120);
-      }
+      if(buf.length===8){ setTimeout(done,120); }
     });
     pad.appendChild(b);
   });
@@ -370,391 +307,159 @@
 
 <script>
 /* ══════════════════════════════════════════════════════════════
-   1. 文案（直接沿用 GAS-Code.gs 的 SKILL_NAME / ACT / tagOf_ / verdictOf_）
+   家庭頁：孩子一覽 · 全局參數 · 錢與時間 · 家庭管理
    ══════════════════════════════════════════════════════════════ */
-var SKILL_NAME = {
-  'M.ADD': '加法', 'M.SUB': '減法', 'M.COMP': '比較大小', 'M.WORD': '應用題',
-  'M.MUL': '乘法', 'M.DIV': '除法',
-  'C.MW': '量詞', 'C.SENT': '句子', 'C.FORM': '部首字形', 'C.VOCAB': '詞彙',
-  'E.VOCAB': '英文詞彙', 'E.SENT': '英文短句', 'E.LETTER': '英文字母', 'E.SPELL': '英文串字',
-  'C.WRITE': '寫字（筆順）'
-};
-
-var ACT = {
-  'M.ADD': { why: '加數係之後所有數學嘅地基，唔熟就會一路卡。',
-    do: '用 10 粒豆做 5 題「8 加 5」：先講「8 加 2 夠 10」，再數剩低 3 粒。',
-    ok: '做到 3 題唔使數手指。' },
-  'M.SUB': { why: '減數要借位，係小二最容易斷嘅一環。',
-    do: '用 10 粒豆做 5 題「15 減 7」：先拿走 5 粒到 10，再拿走 2 粒。',
-    ok: '佢講得出「我拿走咗幾多」。' },
-  'M.COMP': { why: '比較大小係應用題嘅前置。',
-    do: '寫 5 對數字（例如 47 同 74），叫佢圈大嗰個，再講「點解」。',
-    ok: '5 對圈中 4 對。' },
-  'M.WORD': { why: '應用題要「讀得明」先「算得到」。',
-    do: '讀 3 題應用題，每題叫佢畫圖畫出「有幾多、發生咩事」，唔使計答案。',
-    ok: '畫到圖，講得出件事。' },
-  /* 乘除係本頁額外補嘅（GAS 原本 12 個技能冇），只會喺真係玩過先出現 */
-  'M.MUL': { why: '乘數要由「幾個幾」開始，硬背乘數表會唔明。',
-    do: '用 3 排 x 4 粒豆，問「總共幾多」，先數一排再一齊數。',
-    ok: '講得出「4 個 3 係 12」。' },
-  'M.DIV': { why: '除數係乘數嘅倒轉，唔熟乘數就會卡。',
-    do: '12 粒豆平均分 3 碟，問「每碟幾多」，再問「點知」。',
-    ok: '分完講得出每碟 4 粒。' },
-  'C.MW': { why: '量詞錯，句子聽落就唔自然，影響寫作同自信。',
-    do: '喺屋企搵 10 樣嘢，一人講「一 ___ 」，講錯就交換。',
-    ok: '10 樣中 8 樣啱。' },
-  'C.SENT': { why: '句子結構係理解同作文嘅骨架。',
-    do: '揀 3 句課文句子，讀 3 次，遮住再講返出嚟。',
-    ok: '3 句講返到 2 句。' },
-  'C.FORM': { why: '部首同字形係認字嘅鎖匙，識咗就唔使死記。',
-    do: '寫 5 個字，逐個圈部首，講「呢個字同咩有關」。',
-    ok: '5 個圈中 4 個。' },
-  'C.VOCAB': { why: '詞彙量直接決定佢聽唔聽得明題目。',
-    do: '做 5 張字卡：正面字、背面圖或動作，每日 3 分鐘。',
-    ok: '5 張認到 4 張。' },
-  'E.VOCAB': { why: '英文詞彙係 listening 同 reading 嘅底。',
-    do: '指住屋企 10 樣嘢（門、窗、雪櫃）講英文，一日 2 次。',
-    ok: '10 樣講到 7 樣。' },
-  'E.SENT': { why: '短句係由「識字」去「講到」嘅橋。',
-    do: '揀 3 句短句，你讀一次、佢讀一次，每人 3 次。',
-    ok: '3 句讀到 2 句順。' },
-  'E.LETTER': { why: '字母唔熟，串字同拼讀都會慢。',
-    do: '字母卡 A 至 Z，抽 10 張認名兼認音，錯嘅放埋一邊再抽。',
-    ok: '10 張認到 8 張。' },
-  'E.SPELL': { why: '串字係英文寫作同默書嘅第一步。',
-    do: '揀 5 個三字母字（cat / dog / bus），用字母磚砌，砌完讀一次。',
-    ok: '5 個砌到 4 個。' },
-  'C.WRITE': { why: '筆順錯，寫字慢又容易寫錯，之後抄寫同默書都會蝕底。',
-    do: '揀 3 個今個星期寫過嘅字，叫佢用手指喺半空寫一次出聲數筆畫，再寫落紙。',
-    ok: '3 個字都寫得順、筆畫數得出。' }
-};
-
-var ACT_SUBJ = {
-  Math: { why: '數學基礎要逐格補。', do: '用實物做 5 題，邊做邊講出聲。', ok: '5 題做到 4 題。' },
-  Chinese: { why: '中文要由認字同句子入手。', do: '讀 3 句、寫 5 個字，逐個講意思。', ok: '讀到同寫到大部分。' },
-  English: { why: '英文要由聽同講入手。', do: '每日 5 分鐘：指物講英文、跟讀 3 句。', ok: '講到七成。' }
-};
-
-function tagOf_(rate, sec, n) {
-  if (!n) return '未有數據';
-  if (rate < 40) return '未掌握';
-  if (rate < 60) return '未穩';
-  if (rate < 80) return '差少少';
-  if (sec > 20) return '識，但慢';
-  return '穩';
-}
-function tagIdx(t) {
-  return ({ '未掌握': 0, '未穩': 1, '差少少': 2, '識，但慢': 3, '穩': 4 })[t];
-}
-function verdictOf_(rate, sec, n) {
-  if (n < 6) return '今週數據太少（少過 6 題），做多兩三組先有結論。';
-  if (rate >= 85 && sec > 20) return '佢識，但未熟。唔使再教，要練快。';
-  if (rate >= 85) return '穩定。可以開始加少少難度。';
-  if (rate >= 70) return '大致得，仲有兩三個位要補。';
-  if (rate >= 50 && sec <= 10) return '做得快但錯得多，多數係估。要停一停，逐題講。';
-  if (rate >= 50) return '一半半。呢個星期揀一兩個重點攻，唔好貪多。';
-  if (sec <= 10) return '多數係猜，唔係唔識。要慢返落嚟，一題一題講。';
-  return '未掌握。要由最基礎重教，唔好趕進度。';
-}
-
-/* ══════════════════════════════════════════════════════════════
-   3. 統計工具
-   ══════════════════════════════════════════════════════════════ */
-function median(a) {
-  if (!a.length) return 0;
-  var b = a.slice().sort(function (x, y) { return x - y; });
-  var m = Math.floor(b.length / 2);
-  return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2;
-}
-function dayKey(ts) {
-  var d = new Date(ts);
-  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-}
-
-
-/* ── 資料來源：伺服器 Answers 聚合（跨裝置、清快取都準） ── */
-var REPORT_CACHE = null;
-function loadReport(uid) {
-  var uidStr = String(uid || '');
-  if (!/^\d+$/.test(uidStr) || !window.ParentAdmin || !window.ParentAdmin.post) {
-    paintEmpty('未綁定小朋友（或後端未連線）。綁定後這裡會顯示孩子的答題報告。');
-    return;
-  }
-  var big = document.getElementById('big');
-  if (big) big.innerHTML = '<span class="t">讀取報告中…</span>';
-  window.ParentAdmin.post('reportForParent', { family_id: FAMILY_ID, user_id: uidStr }, function (err, d) {
-    if (err || !d || !d.ok) { paintEmpty((d && d.error) || (err && String(err)) || '讀取失敗'); return; }
-    REPORT_CACHE = d;
-    renderReport(d);
-  });
-}
-function paintEmpty(msg) {
-  var e = function (id) { var el = document.getElementById(id); if (el) el.innerHTML = ''; };
-  e('big'); e('verdict'); e('stats'); e('week7'); e('workBody'); e('skills'); e('confList'); e('honest');
-  var big = document.getElementById('big');
-  if (big) big.innerHTML = '<span class="t">' + esc(msg) + '</span>';
-  var sk = document.getElementById('skills');
-  if (sk) sk.innerHTML = '<div class="why">未有足夠數據。</div>';
-}
-function enrichSkill(s) {
-  return {
-    skill: s.skill, subject: s.subject, n: s.n, rate: s.rate, sec: s.sec,
-    tag: tagOf_(s.rate, s.sec, s.n),
-    act: ACT[s.skill] || ACT_SUBJ[s.subject] || ACT_SUBJ.Math
-  };
-}
-function sortedSkills(list) {
-  var a = (list || []).map(enrichSkill);
-  a.sort(function (x, y) {
-    var nx = x.n >= 3 ? 2 : (x.n >= 2 ? 1 : 0);
-    var ny = y.n >= 3 ? 2 : (y.n >= 2 ? 1 : 0);
-    if (nx !== ny) return ny - nx;
-    var rx = (x.rate >= 80 && x.sec > 20) ? 55 : x.rate;
-    var ry = (y.rate >= 80 && y.sec > 20) ? 55 : y.rate;
-    if (rx !== ry) return rx - ry;
-    return y.n - x.n;
-  });
-  return a;
-}
-/* ══════════════════════════════════════════════════════════════
-   4. 畫面
-   ══════════════════════════════════════════════════════════════ */
-function esc(s) {
-  return String(s).replace(/[&<>"]/g, function (c) {
-    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
-  });
-}
-
-function renderReport(r) {
-  var name = r.display_name || '小朋友';
-
-  /* A */
-  document.getElementById('big').innerHTML =
-    '<span class="n">' + r.n + '</span><span class="t">題 · 本週（' + r.days + ' 日）</span>' +
-    '<span class="n" style="margin-left:14px">' + r.rate + '%</span><span class="t">首答正確</span>';
-  document.getElementById('verdict').textContent = verdictOf_(r.rate, r.medSec, r.n);
-
-  var statRows = [
-    ['做題日數', r.daysActive, '日'],
-    ['中位用時', r.medSec, '秒'],
-    ['本週題數', r.n, '題'],
-    ['粗心（第2次答對）', (r.summary && r.summary.careless) || 0, '題']
-  ];
-  document.getElementById('stats').innerHTML = statRows.map(function (x) {
-    return '<div class="stat"><div class="k">' + x[0] + '</div><div class="v">' + x[1] +
-      '<small>' + x[2] + '</small></div></div>';
-  }).join('');
-
-  /* 最近七天長條圖 */
-  var wk = document.getElementById('week7');
-  if (wk) {
-    var mx = Math.max.apply(null, r.perDay.map(function (d) { return d.n; }).concat([1]));
-    var dayNames = ['日', '一', '二', '三', '四', '五', '六'];
-    wk.innerHTML = r.perDay.map(function (d) {
-      var h = Math.round(d.n / mx * 46);
-      var dow = dayNames[new Date(d.ts).getDay()];
-      return '<div class="bar"><div class="bd' + (d.n ? ' on' : '') + '" style="height:' +
-        (d.n ? Math.max(6, h) : 3) + 'px"></div><div class="bn">' + d.n + '</div>' +
-        '<div class="bl">' + dow + '</div></div>';
-    }).join('');
-  }
-
-  /* B */
-  var sk = sortedSkills(r.skills);
-  var pick = sk.filter(function (s) { return s.tag !== '穩'; })[0] || sk[0];
-  var wb = document.getElementById('workBody');
-  if (!pick) {
-    wb.innerHTML = '<div class="do">今週未有足夠數據，今晚照常練一組就好。</div>';
-  } else {
-    wb.innerHTML =
-      '<div class="do">' + esc(pick.act.do) + '</div>' +
-      '<div class="why">' + esc(SKILL_NAME[pick.skill] || pick.subject) + '：' + esc(pick.act.why) + '</div>' +
-      '<div class="ok">✅ 點樣算過關：' + esc(pick.act.ok) + '</div>' +
-      '<div class="only">只做呢一件就夠。做完成件事收工，唔使加碼。</div>';
-  }
-
-  /* C */
-  var top = sk.slice(0, 3);
-  document.getElementById('skills').innerHTML = top.map(function (s, i) {
-    return '<div class="sk">' +
-      '<div class="idx">' + (i + 1) + '</div>' +
-      '<div class="body">' +
-        '<div class="hd">' +
-          '<span class="nm">' + esc(SKILL_NAME[s.skill] || s.subject) + '</span>' +
-          '<span class="pill tag-' + tagIdx(s.tag) + '">' + esc(s.tag) + '</span>' +
-          '<span class="rt">' + s.rate + '% · ' + s.n + ' 題 · ' + s.sec + ' 秒</span>' +
-        '</div>' +
-        '<div class="why">' + esc(s.act.why) + '</div>' +
-        '<div class="do">今晚：' + esc(s.act.do) + '</div>' +
-        '<div class="ok">✅ ' + esc(s.act.ok) + '</div>' +
-      '</div></div>';
-  }).join('') || '<div class="why">未有足夠數據。</div>';
-
-  /* D */
-  var notes = [];
-  if (r.n === 0) notes.push('呢位小朋友今個星期仲未開始做題 —— 先由「10 以內加法」開始，做 5 題就夠。');
-  else if (r.n < 6) notes.push('今週只有 ' + r.n + ' 題 —— 樣本太少，下面嘅結論只能當「方向」，唔好當「判決」。');
-  if ((r.summary && r.summary.wrong || 0) >= 2) notes.push('答錯 ' + r.summary.wrong + ' 題' + (r.summary.fastWrong ? '（其中 ' + r.summary.fastWrong + ' 題 3 秒內就答，多數係猜）' : '') + '：今晚陪佢慢慢讀一次題目。');
-  var weak = sk.filter(function (s) { return s.n >= 3 && s.rate < 60; })[0];
-  if (weak) notes.push('「' + (SKILL_NAME[weak.skill] || weak.subject) + '」' + weak.rate + '%（' + weak.n + ' 題）—— 呢個係最值得花時間嘅一項。');
-  if (r.daysActive >= 5) notes.push('一星期有 ' + r.daysActive + ' 日都有做，習慣已經成形，保持落去就夠。');
-  if (r.n >= 8 && r.medSec > 0 && r.medSec < 3) notes.push('中位用時只有 ' + r.medSec + ' 秒 —— 可能係亂按，亦可能係好熟；可以抽一題叫佢講出點計。');
-  document.getElementById('confList').innerHTML = notes.length
-    ? notes.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('')
-    : '<div class="none">✅ 今週樣本足夠，冇特別要提醒嘅偏差。</div>';
-
-  var foot = document.getElementById('foot');
-  if (foot) foot.textContent = '實際紀錄 · 只計 ' + name + ' 自己的答題（共 ' + r.n + ' 題）；數據不夠就照講';
-
-  document.getElementById('honest').textContent =
-    '呢個報告只用「' + name + '」真實答題紀錄計：' + r.n + ' 題、' + r.days + ' 日。' +
-    '佢唔會評分、唔會排名、唔會同其他小朋友比較 —— 只係同佢自己上星期比。' +
-    '數據有偏差就照講，唔會為咗好睇而修飾。';
-}
-
-/* ── 家庭 → 孩子：家長用家庭 PIN 登入後，才知道要顯示哪個孩子 ── */
 var FAMILY_ID = 1;
 var KIDS = [];
 var KID = null;
+var PARAMS_LOADED = false;
 
-function currentUid(){
-  if (KID && KID.id) return String(KID.id);
-  if (window.Player) {
-    var u = Player.cur() || (Player.bound() && Player.bound().id);
-    if (u) return String(u);
-  }
-  return 'demo_a';
-}
 function paintWho(){
   var el = document.getElementById('whoName');
   if (!el) return;
-  el.textContent = KID ? (KID.nick || KID.name || '—') : '未登入';
+  el.textContent = KID ? (KID.nick || KID.name || '—') : '已登入';
 }
+
+function normalizeUser(u){
+  if (!u) return u;
+  return {
+    id: (u.User_ID != null ? u.User_ID : u.id),
+    name: u.Display_Name || u.name || '',
+    nick: u.Display_Name || u.nick || '',
+    grade: u.Grade || u.grade || '',
+    emoji: u.Avatar || u.emoji || '🐲',
+    coins: Number(u['Points_分'] || u.coins || 0),
+    level: u.Level || u.level || 1
+  };
+}
+
+function kidCardHtml(u){
+  var id = String(u.id);
+  return '<div class="kidcard" data-kid="' + id + '">' +
+    '<div class="khd">' +
+      '<span class="kav">' + esc(u.emoji || '🐲') + '</span>' +
+      '<span class="knm">' + esc(u.nick || u.name || '孩子') + '</span>' +
+      '<span class="kgr">' + esc(u.grade || '') + (u.grade ? ' · ' : '') + 'ID ' + esc(id) + '</span>' +
+      '<a class="kana" href="analysis.html?uid=' + encodeURIComponent(id) + '">📊 學習報告 →</a>' +
+    '</div>' +
+    '<div class="kstats">' +
+      '<div class="ks"><span>本週題數</span><b id="kr-n-' + id + '">—</b></div>' +
+      '<div class="ks"><span>首答正確</span><b id="kr-r-' + id + '">—</b></div>' +
+      '<div class="ks"><span>中位用時</span><b id="kr-s-' + id + '">—</b></div>' +
+      '<div class="ks"><span>活躍日</span><b id="kr-d-' + id + '">—</b></div>' +
+    '</div>' +
+    '<div class="kverdict" id="kv-' + id + '">讀取中…</div>' +
+    '<div class="kmoney" id="km-' + id + '">讀取中…</div>' +
+  '</div>';
+}
+
 function paintKids(){
-  var box = document.getElementById('kidPick');
+  var box = document.getElementById('kidsGrid');
   if (!box) return;
-  box.innerHTML = '';
-  if (KIDS.length < 2) return;              /* 只有一個孩子就不用選 */
-  KIDS.forEach(function (u) {
-    var b = document.createElement('button');
-    b.textContent = (u.nick || u.name || '孩子') + (u.grade ? ' · ' + u.grade : '');
-    if (KID && String(KID.id) === String(u.id)) b.className = 'on';
-    b.addEventListener('click', function () { pickKid(u); });
-    box.appendChild(b);
+  if (!KIDS.length){
+    box.innerHTML = '<div class="why">未有孩子名單：先用家長 PIN 登入。</div>';
+    return;
+  }
+  box.innerHTML = KIDS.map(kidCardHtml).join('');
+}
+
+function loadKidReport(uid){
+  var id = String(uid);
+  var vn = document.getElementById('kv-' + id);
+  if (!/^\d+$/.test(id)){
+    if (vn) vn.textContent = '孩子 ID 讀取失敗，請重新登入。';
+    return;
+  }
+  if (!window.ParentAdmin || !ParentAdmin.post) return;
+  ParentAdmin.post('reportForParent', { family_id: FAMILY_ID, user_id: id }, function (err, d) {
+    if (err || !d || !d.ok){
+      if (vn) vn.textContent = '報告讀取失敗：' + esc((d && d.error) || err || '未知錯誤');
+      return;
+    }
+    var set = function (k, v){ var el = document.getElementById('kr-' + k + '-' + id); if (el) el.innerHTML = v; };
+    set('n', (d.n || 0) + ' <small>題</small>');
+    set('r', (d.rate || 0) + '%');
+    set('s', (d.medSec || 0) + ' <small>秒</small>');
+    set('d', (d.daysActive || 0) + ' <small>日</small>');
+    if (vn) vn.textContent = verdictShort(d);
   });
 }
-function pickKid(u){
-  KID = u;
-  paintWho(); paintKids();
-  loadReport(String(u.id));
-  renderTime();
-  paintMoney();
-}
-function mountAdmin(){
-  if (!window.ParentAdmin) return;
-  window.ParentAdmin.mount(document.getElementById('adminMount'), FAMILY_ID);
-}
-function applyFamily(d){
-  if (!d || !d.ok) return;
-  var fam = d.family || {};
-  FAMILY_ID = Number(fam.id) || 1;
-  KIDS = d.users || [];
-  KID = KIDS[0] || null;
-  paintWho(); paintKids();
-  loadReport(KID ? String(KID.id) : currentUid());
-  renderTime();
-  mountAdmin();
-  paintMoney();
-  if (!KIDS.length && window.ParentAdmin && window.ParentAdmin.post) {
-    /* 舊 session 沒有名單：補抓一次 */
-    window.ParentAdmin.post('listUsers', { family_id: FAMILY_ID }, function (er, r) {
-      if (er || !r || !r.ok) return;
-      var act = (r.users || []).filter(function (u) {
-        return !(u.Active === false || String(u.Active).toUpperCase() === 'FALSE');
-      });
-      KIDS = act;
-      if (KIDS.length) pickKid(KIDS[0]);
-      paintKids();
-    });
+
+/* ── 全域參數 ── */
+function paintParams(d){
+  if (!d) return;
+  var cap = document.getElementById('capInput');
+  var pq = document.getElementById('perQInput');
+  var rt = document.getElementById('rateInput');
+  if (cap && document.activeElement !== cap) cap.value = (d.today_cap != null ? d.today_cap : '');
+  if (pq && document.activeElement !== pq) pq.value = (d.per_question != null ? d.per_question : '');
+  if (rt && document.activeElement !== rt) rt.value = (d.rate != null ? d.rate : '');
+  var note = document.getElementById('paramNote');
+  if (note && d.rate && d.per_question){
+    note.textContent = '規則：答對一題 ' + d.per_question + ' 金幣（難題更多）。' + d.rate + ' 金幣 = 1 分鐘娛樂：' +
+      '15 分鐘 ' + (15 * d.rate) + ' 金幣、30 分鐘 ' + (30 * d.rate) + ' 金幣、60 分鐘 ' + (60 * d.rate) + ' 金幣；' +
+      '換了即刻開始計時，沒有存券。每日上限 ' + (d.today_cap || 0) + ' 分鐘。';
   }
 }
 
-/* 報告 / 管理 兩 tab */
-(function () {
-  var tabs = document.querySelectorAll('#mainTabs .mainTab');
-  function show(view) {
-    var vr = document.getElementById('viewReport');
-    var vm = document.getElementById('viewManage');
-    if (vr) vr.style.display = (view === 'report') ? '' : 'none';
-    if (vm) vm.style.display = (view === 'manage') ? '' : 'none';
-    tabs.forEach(function (t) { t.classList.toggle('on', t.getAttribute('data-view') === view); });
-  }
-  tabs.forEach(function (t) {
-    t.addEventListener('click', function () { show(t.getAttribute('data-view')); });
+function loadParams(){
+  var uid = KIDS.length ? String(KIDS[0].id) : '';
+  if (!/^\d+$/.test(uid) || !window.ParentAdmin || !ParentAdmin.post) return;
+  ParentAdmin.post('myStatus', { user_id: uid }, function (err, d) {
+    if (err || !d || !d.ok) return;
+    PARAMS_LOADED = true;
+    paintParams(d);
+  });
+}
+
+(function(){
+  var btn = document.getElementById('paramSave');
+  if (!btn) return;
+  btn.addEventListener('click', function(){
+    var msg = document.getElementById('paramMsg');
+    var vals = [
+      ['MAX_MINUTES_PER_DAY', document.getElementById('capInput'), 0, 1440, '每日上限'],
+      ['POINTS_PER_QUESTION', document.getElementById('perQInput'), 1, 500, '每題金幣'],
+      ['POINTS_PER_MINUTE', document.getElementById('rateInput'), 1, 600, '匯率']
+    ];
+    var todo = [];
+    for (var i = 0; i < vals.length; i++){
+      var key = vals[i][0], inp = vals[i][1], kname = vals[i][4];
+      var v = parseInt(inp ? inp.value : '', 10);
+      if (!isFinite(v) || v < vals[i][2] || v > vals[i][3]){
+        alert(kname + ' 請輸入 ' + vals[i][2] + ' 至 ' + vals[i][3] + ' 的整數');
+        return;
+      }
+      todo.push([key, v]);
+    }
+    if (!window.ParentAdmin || !ParentAdmin.post){ alert('後端未連線，暫時改不了。'); return; }
+    btn.disabled = true;
+    if (msg) msg.textContent = '儲存中…';
+    var idx = 0;
+    (function step(){
+      if (idx >= todo.length){
+        btn.disabled = false;
+        if (msg) msg.textContent = '✓ 已儲存';
+        loadParams();
+        return;
+      }
+      var k = todo[idx][0], v = todo[idx][1];
+      ParentAdmin.post('setConfig', { key: k, value: v }, function (err, d) {
+        if (err || !d || !d.ok){
+          btn.disabled = false;
+          if (msg) msg.textContent = '';
+          alert('儲存失敗：' + (err || (d && d.error) || '未知錯誤'));
+          return;
+        }
+        idx++;
+        step();
+      });
+    })();
   });
 })();
 
-paintWho();
-loadReport(currentUid());
-renderTime();
-
-window.PARENT_ON_LOGIN = applyFamily;
-if (window.PARENT_RESULT && window.PARENT_RESULT.ok) applyFamily(window.PARENT_RESULT);
-
-/* E 娛樂時間（金幣 → 時間卷；以伺服器 myStatus 為準） */
-function mmss(sec){
-  sec = Math.max(0, Math.floor(sec || 0));
-  var m = Math.floor(sec / 60), s = sec % 60;
-  return (m > 9 ? m : '0' + m) + ':' + (s > 9 ? s : '0' + s);
-}
-function renderTime(){
-  var el = document.getElementById('timeStats');
-  var note = document.getElementById('timeNote');
-  if (!el) return;
-  var uid = currentUid();
-  if (!/^\d+$/.test(String(uid)) || !window.ParentAdmin || !window.ParentAdmin.post) {
-    el.innerHTML = '<div class="why">未綁定小朋友（或後端未連線），所以沒有金幣與時間卷資料。</div>';
-    if (note) note.textContent = '綁定後這裡會顯示：金幣餘額、今日已換幾分鐘、正在使用的倒數。';
-    return;
-  }
-  el.innerHTML = '<div class="why">讀取中…</div>';
-  window.ParentAdmin.post('myStatus', { user_id: uid }, function (err, d) {
-    if (err || !d || !d.ok) {
-      el.innerHTML = '<div class="why">讀取失敗：' + esc(err || (d && d.error) || '未知錯誤') + '</div>';
-      return;
-    }
-    var st = d.session || {};
-    var free = (st.mode === 'free' && (st.remaining_sec || 0) > 0);
-    el.innerHTML =
-      '<div class="stat"><div class="k">金幣餘額</div><div class="v">' + (d.coins || 0) + ' <small>枚</small></div></div>' +
-      '<div class="stat"><div class="k">今日已換</div><div class="v">' + (d.today_minutes || 0) + ' <small>/ ' + (d.today_cap || 0) + ' 分鐘</small></div></div>' +
-      '<div class="stat"><div class="k">' + (free ? '正在使用' : '目前狀態') + '</div><div class="v">' +
-        (free ? mmss(st.remaining_sec) : '🔒 學習模式') + '</div></div>';
-    document.getElementById('capInput').value = d.today_cap || '';
-    var perQ = 25, perMin = 5;
-    if (REPORT_CACHE && REPORT_CACHE.config) {
-      perQ = Number(REPORT_CACHE.config.per_question) || 25;
-      perMin = Number(REPORT_CACHE.config.per_minute) || 5;
-    }
-    if (note) note.textContent =
-      '規則：答對一題賺 ' + perQ + ' 金幣（難題更多）。' + perMin + ' 金幣 = 1 分鐘娛樂，孩子自己用金幣換時間卷：'
-      + '15 分鐘 ' + (15 * perMin) + ' 金幣、30 分鐘 ' + (30 * perMin) + ' 金幣、60 分鐘 ' + (60 * perMin) + ' 金幣；換了即刻開始計時，沒有存券。'
-      + '每日上限 ' + (d.today_cap || 0) + ' 分鐘。星星只負責進化，不能換回時間。';
-  });
-}
-renderTime();
-document.getElementById('capSave').addEventListener('click', function(){
-  var v = parseInt(document.getElementById('capInput').value, 10);
-  if (!(v >= 0)) { alert('請輸入 0 或更大的整數分鐘'); return; }
-  if (!window.ParentAdmin || !window.ParentAdmin.post) { alert('後端未連線，暫時改不了。'); return; }
-  window.ParentAdmin.post('setConfig', { key: 'MAX_MINUTES_PER_DAY', value: v }, function (err, d) {
-    if (err || !d || !d.ok) { alert('儲存失敗：' + (err || (d && d.error) || '未知錯誤')); return; }
-    renderTime();
-  });
-});
-
 /* ══════════════════════════════════════════════
-   F · 錢與時間：逐個孩子直接改（後端 parentEdit）
+   錢與時間：逐個孩子直接改（後端 parentEdit）
    ══════════════════════════════════════════════ */
 var MONEY = {};
 
@@ -771,7 +476,7 @@ function kfield(id, k, label, unit){
 function setFieldValue(box, k, v){
   var el = box.querySelector('input[data-k="' + k + '"]');
   if (!el) return;
-  if (document.activeElement === el) return;   /* 正在打字就不要蓋掉 */
+  if (document.activeElement === el) return;
   el.value = (v === undefined || v === null || v === '') ? '' : String(v);
 }
 function paintMoney(){
@@ -788,13 +493,12 @@ function paintMoney(){
       '<div class="hd">' +
         '<span class="nm">' + esc(u.nick || u.name || '孩子') + '</span>' +
         '<span class="sub">' + esc(u.grade || '') + ' · ID ' + id + '</span>' +
-        '<a class="ana" href="analysis.html?uid=' + id + '">📈 成績分析 →</a>' +
+        '<a class="ana" href="analysis.html?uid=' + id + '">📊 學習報告 →</a>' +
       '</div>' +
       '<div class="kgrid">' +
         kfield(id, 'coins', '💰 金幣', '枚') +
         kfield(id, 'stars', '⭐ 星星', '顆') +
         kfield(id, 'mins', '⏱ 解鎖', '分鐘') +
-        kfield(id, 'rate', '💱 匯率', '金幣/分') +
       '</div>' +
       '<div class="kbtns">' +
         '<button class="warn" data-act="clearCoins" data-kid="' + id + '">🧹 清空金幣</button>' +
@@ -812,13 +516,17 @@ function renderMoneyState(uid, d){
   MONEY = MONEY || {};
   MONEY[uid] = d;
   var box = document.querySelector('.kbox[data-kid="' + uid + '"]');
-  if (!box) return;
+  var km = document.getElementById('km-' + uid);
   var unl = !!d.unlimited;
   var sec = Math.max(0, Math.round(d.remaining_sec || 0));
+  if (km) km.innerHTML =
+    '💰 <b>' + (d.coins || 0) + '</b> 金幣 · ⭐ <b>' + (d.stars || 0) + '</b> 顆 · ' +
+    (unl ? '♾ <b>無限時間</b>' : (sec > 0 ? '解鎖剩 <b>' + mmss(sec) + '</b>' : '🔒 學習模式')) +
+    ' · 今日已換 ' + (d.today_minutes || 0) + '/' + (d.today_cap || 0) + ' 分鐘';
+  if (!box) return;
   setFieldValue(box, 'coins', d.coins || 0);
   setFieldValue(box, 'stars', d.stars || 0);
   setFieldValue(box, 'mins', unl ? '' : Math.round(sec / 60));
-  setFieldValue(box, 'rate', d.rate || 5);
   var mi = box.querySelector('input[data-k="mins"]');
   if (mi) mi.disabled = unl;
   var sw = box.querySelector('button[data-act="toggleUnl"]');
@@ -830,11 +538,15 @@ function renderMoneyState(uid, d){
   if (st) st.innerHTML =
     '💰 <b>' + (d.coins || 0) + '</b> 金幣 · ⭐ <b>' + (d.stars || 0) + '</b> 顆 · ' +
     (unl ? '♾ <b>無限時間</b>（一直解鎖）' : (sec > 0 ? '解鎖剩 <b>' + mmss(sec) + '</b>' : '🔒 現在是學習模式')) +
-    ' · 今日已換 ' + (d.today_minutes || 0) + '/' + (d.today_cap || 0) + ' 分鐘' +
-    ' · 匯率 <b>' + (d.rate || 5) + '</b> 金幣／分鐘';
+    ' · 今日已換 ' + (d.today_minutes || 0) + '/' + (d.today_cap || 0) + ' 分鐘';
+  paintParams(d);
 }
 function loadMoney(uid){
-  if (!/^\d+$/.test(String(uid))) return;
+  var st0 = document.getElementById('kst-' + uid);
+  if (!/^\d+$/.test(String(uid))){
+    if (st0) st0.textContent = '孩子 ID 讀取失敗：請重新整理或重新用家長 PIN 登入。';
+    return;
+  }
   var st = document.getElementById('kst-' + uid);
   if (st) st.textContent = '讀取中…';
   if (!window.ParentAdmin || !ParentAdmin.post){
@@ -844,6 +556,8 @@ function loadMoney(uid){
   ParentAdmin.post('myStatus', { user_id: uid }, function(err, d){
     if (err || !d || !d.ok){
       if (st) st.textContent = '讀取失敗：' + esc((d && d.error) || err || '未知錯誤');
+      var km = document.getElementById('km-' + uid);
+      if (km) km.textContent = '讀取失敗';
       return;
     }
     renderMoneyState(uid, d);
@@ -886,9 +600,6 @@ function editMoney(uid, op, value){
     }
     renderMoneyState(uid, d);
     kToast('✓ ' + (d.note || '已儲存'));
-    if (op === 'setRate' || op === 'setPerQuestion'){
-      moneyKids().forEach(function(u){ loadMoney(String(u.id)); });
-    }
   });
 }
 (function(){
@@ -908,7 +619,6 @@ function editMoney(uid, op, value){
       if (k === 'coins') return editMoney(uid, 'setCoins', Math.round(v));
       if (k === 'stars') return editMoney(uid, 'setStars', Math.round(v));
       if (k === 'mins') return editMoney(uid, 'setTime', Math.round(v) * 60);
-      if (k === 'rate') return editMoney(uid, 'setRate', Math.round(v));
       return;
     }
     if (act === 'clearCoins') return editMoney(uid, 'clearCoins', 0);
@@ -922,8 +632,49 @@ function editMoney(uid, op, value){
   });
 })();
 
-window.__report = { load: loadReport, render: renderReport };
+function mountAdmin(){
+  if (!window.ParentAdmin) return;
+  window.ParentAdmin.mount(document.getElementById('adminMount'), FAMILY_ID);
+}
+
+function applyFamily(d){
+  if (!d || !d.ok) return;
+  var fam = d.family || {};
+  FAMILY_ID = Number(fam.id) || 1;
+  KIDS = (d.users || []).map(normalizeUser).filter(function(u){ return u && /^\d+$/.test(String(u.id)); });
+  KID = KIDS[0] || null;
+  paintWho();
+  paintKids();
+  mountAdmin();
+  if (KIDS.length){
+    KIDS.forEach(function(u){ loadKidReport(String(u.id)); });
+    paintMoney();
+    loadParams();
+  } else if (window.ParentAdmin && window.ParentAdmin.post){
+    /* 舊 session 沒有名單：補抓一次 */
+    window.ParentAdmin.post('listUsers', { family_id: FAMILY_ID }, function (er, r) {
+      if (er || !r || !r.ok) return;
+      var act = (r.users || []).filter(function (u) {
+        return !(u.Active === false || String(u.Active).toUpperCase() === 'FALSE');
+      }).map(normalizeUser).filter(function(u){ return u && /^\d+$/.test(String(u.id)); });
+      KIDS = act;
+      KID = KIDS[0] || null;
+      paintWho(); paintKids();
+      if (KIDS.length){
+        KIDS.forEach(function(u){ loadKidReport(String(u.id)); });
+        paintMoney();
+        loadParams();
+      }
+    });
+  }
+}
+
+paintWho();
+window.PARENT_ON_LOGIN = applyFamily;
+if (window.PARENT_RESULT && window.PARENT_RESULT.ok) applyFamily(window.PARENT_RESULT);
+
 window.__money = { paint: paintMoney, load: loadMoney, edit: editMoney };
+window.__family = { apply: applyFamily, params: loadParams };
 </script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script></body>
 </html>
