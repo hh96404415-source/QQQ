@@ -30,7 +30,7 @@ MUST = [
     ('community.html', 'wallet.js', '錢包腳本'),
     ('challenge.html', 'qb.js', 'Firebase 題庫'),
     ('challenge.html', 'qa-audio.js', '語音腳本'),
-    ('parent.html', 'parentLogin', '家長獨立入口'),
+    ('parent.html', 'familyPanel', '家長獨立入口（3.11.0 家庭頁一次過載入）'),
     ('parent.html', 'ParentAdmin.mount(', '家長管理面板'),
     ('dev.html', 'devOverview', '開發者後台'),
 ]
