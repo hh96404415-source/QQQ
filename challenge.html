@@ -561,8 +561,8 @@
     #padPane:not(.noPad) #hzWrap{padding:10px}
   }
 </style>
-<link rel="stylesheet" href="fonts/theme.css?v=3.11.1">
-<script>window.__VER__="3.11.1";</script><style>*{touch-action:manipulation}</style></head>
+<link rel="stylesheet" href="fonts/theme.css?v=3.12.0">
+<script>window.__VER__="3.12.0";</script><style>*{touch-action:manipulation}</style></head>
 <body>
 <div id="app">
   <div id="topbar">
@@ -746,18 +746,18 @@
   </div>
 </div>
 
-<script src="hw/hanzi-writer.min.js?v=3.11.1"></script>
-<script src="hw/hwlist.js?v=3.11.1"></script>
-<script src="hw/hwdata1.js?v=3.11.1"></script>
-<script src="petlang.js?v=3.11.1"></script>
-<script src="snd.js?v=3.11.1"></script>
-<script src="juice.js?v=3.11.1"></script>
-<script src="battle-sfx.js?v=3.11.1"></script>
-<script src="motion.js?v=3.11.1"></script>
-<script src="player.js?v=3.11.1"></script>
-<script src="time.js?v=3.11.1"></script>
-<script src="qb.js?v=3.11.1"></script>
-<script src="qa-audio.js?v=3.11.1"></script>
+<script src="hw/hanzi-writer.min.js?v=3.12.0"></script>
+<script src="hw/hwlist.js?v=3.12.0"></script>
+<script src="hw/hwdata1.js?v=3.12.0"></script>
+<script src="petlang.js?v=3.12.0"></script>
+<script src="snd.js?v=3.12.0"></script>
+<script src="juice.js?v=3.12.0"></script>
+<script src="battle-sfx.js?v=3.12.0"></script>
+<script src="motion.js?v=3.12.0"></script>
+<script src="player.js?v=3.12.0"></script>
+<script src="time.js?v=3.12.0"></script>
+<script src="qb.js?v=3.12.0"></script>
+<script src="qa-audio.js?v=3.12.0"></script>
 <script>
   /* 手寫板：先做基本 canvas 繪圖（自由畫），之後再研究算式格 */
   (function () {
@@ -2042,6 +2042,7 @@
     var qaPool = [];          /* 已取回、還沒出的題 */
     var qaPending = false;
     var qaLog = [];           /* 待回傳的作答（湊滿 3 題送 complete_set） */
+    var qaVoiceKey = '';      /* 這一題用過「讀題」嗎（remoteId）→ Answers.Voice_Played 真記錄 */
     var qaBad = 0;            /* 連續失敗次數，太多就暫時斷線 */
     var qaT0 = 0;             /* 這一題的開始時間（算作答秒數） */
 
@@ -2234,9 +2235,9 @@
         pumpRetry();
       });
     }
-    function qaLogAnswer(q, correct, choice, ms, tries, earn) {
+    function qaLogAnswer(q, correct, choice, ms, tries, earn, voice) {
       if (!q || q.type !== 'remote' || !qaOn()) return;
-      qaLog.push({ q_id: q.remoteId, correct: !!correct, tries: tries || 1, elapsed_ms: ms || 0, choice_path: choice || '', earn: earn || 0 });
+      qaLog.push({ q_id: q.remoteId, correct: !!correct, tries: tries || 1, elapsed_ms: ms || 0, choice_path: choice || '', earn: earn || 0, voice: voice ? 1 : 0 });
       if (qaLog.length < 3) return;
       var batch = qaLog.splice(0, 3);
       var sent = 0;
@@ -2654,6 +2655,7 @@
       }
       if (qMeta) qMeta.textContent = (isHanzi ? '✍️' : '') + (q && q.type === 'remote' ? '📚' : '') + (lucky ? '🍀' : '') + (streak >= 3 ? '🔥' + streak : '');
       /* 題目語音：只有題庫題有預錄音檔（本地生成題沒有），沒有就收起朗讀鈕 */
+      qaVoiceKey = '';      /* 新題目：重設「用過讀題」旗標 */
       if (window.QAudio) {
         if (isHanzi && q && q.ch) {
           QAudio.mount({ qid: q.ch, level: 1, subject: 'Hanzi', plain: true, qEl: qText, opts: [], btn: qSay });
@@ -3868,7 +3870,7 @@
         if ((Date.now() - qaT0) < 8000 && Math.random() < 0.3) { dmgMult *= 2; dmgTag = '⚡'; }
       }
       if (q && q.type === 'hanzi' && q.ch) hwMark(q.ch);
-      if (q && q.type === 'remote') qaLogAnswer(q, true, String(q.answer), Date.now() - qaT0, wrongCount + 1, earn);
+      if (q && q.type === 'remote') qaLogAnswer(q, true, String(q.answer), Date.now() - qaT0, wrongCount + 1, earn, qaVoiceUsed(q));
       if (q && q.type === 'remote' && q.remoteId && window.QB) QB.markDone(q.remoteId);
       logAnswer(true);
       if (noReward) {
@@ -4074,8 +4076,11 @@
         ok = QAudio.play(function () { optionsEl.classList.remove('reading'); });
       } catch (e) { ok = false; }
       if (ok) optionsEl.classList.add('reading');
+      if (ok && q && q.remoteId) qaVoiceKey = q.remoteId;   /* 這一題真的播過讀題 → 記錄 */
       return ok;
     }
+    /* 送作答時附「這題有冇用讀題」（Voice_Played 之前寫死 N，令家長報告永遠 0%） */
+    function qaVoiceUsed(q) { return (q && q.remoteId && qaVoiceKey === q.remoteId) ? 1 : 0; }
 
     /* 答錯 */
     function missed(btn, thinkMs) {
@@ -4093,7 +4098,7 @@
       roundQ.push({ ok: false, ms: Date.now() - (qLogT0 || Date.now()) });
       logAnswer(false);
       if (q && q.type === 'remote') {
-        qaLogAnswer(q, false, btn ? String(btn.textContent) : '', Date.now() - qaT0);
+        qaLogAnswer(q, false, btn ? String(btn.textContent) : '', Date.now() - qaT0, wrongCount, 0, qaVoiceUsed(q));
       }
       streak = 0;
       setCombo();
@@ -4243,6 +4248,6 @@ window.addEventListener('load', function () {
   }, true);
 })();
 </script>
-<script src="orient.js?v=3.11.1"></script>
+<script src="orient.js?v=3.12.0"></script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script></body>
 </html>
