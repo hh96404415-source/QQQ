@@ -387,6 +387,10 @@
 
   w.Juice = {
     fx: fx, tone: tone, noise: noise, sample: sample, loadSamples: loadSamples,
-    flash: flash, slowmo: slowmo, banner: banner, confetti: confetti, bump: bump
+    flash: flash, slowmo: slowmo, banner: banner, confetti: confetti, bump: bump,
+    /* 給 battle-sfx.js 共用同一個 AudioContext / master gain / BGM duck（唔好另開 context） */
+    ctx: actx,
+    out: function () { actx(); return master; },
+    duck: duck
   };
 })(window, document);

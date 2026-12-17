@@ -561,8 +561,8 @@
     #padPane:not(.noPad) #hzWrap{padding:10px}
   }
 </style>
-<link rel="stylesheet" href="fonts/theme.css?v=3.11.0">
-<script>window.__VER__="3.11.0";</script><style>*{touch-action:manipulation}</style></head>
+<link rel="stylesheet" href="fonts/theme.css?v=3.11.1">
+<script>window.__VER__="3.11.1";</script><style>*{touch-action:manipulation}</style></head>
 <body>
 <div id="app">
   <div id="topbar">
@@ -746,17 +746,18 @@
   </div>
 </div>
 
-<script src="hw/hanzi-writer.min.js?v=3.11.0"></script>
-<script src="hw/hwlist.js?v=3.11.0"></script>
-<script src="hw/hwdata1.js?v=3.11.0"></script>
-<script src="petlang.js?v=3.11.0"></script>
-<script src="snd.js?v=3.11.0"></script>
-<script src="juice.js?v=3.11.0"></script>
-<script src="motion.js?v=3.11.0"></script>
-<script src="player.js?v=3.11.0"></script>
-<script src="time.js?v=3.11.0"></script>
-<script src="qb.js?v=3.11.0"></script>
-<script src="qa-audio.js?v=3.11.0"></script>
+<script src="hw/hanzi-writer.min.js?v=3.11.1"></script>
+<script src="hw/hwlist.js?v=3.11.1"></script>
+<script src="hw/hwdata1.js?v=3.11.1"></script>
+<script src="petlang.js?v=3.11.1"></script>
+<script src="snd.js?v=3.11.1"></script>
+<script src="juice.js?v=3.11.1"></script>
+<script src="battle-sfx.js?v=3.11.1"></script>
+<script src="motion.js?v=3.11.1"></script>
+<script src="player.js?v=3.11.1"></script>
+<script src="time.js?v=3.11.1"></script>
+<script src="qb.js?v=3.11.1"></script>
+<script src="qa-audio.js?v=3.11.1"></script>
 <script>
   /* 手寫板：先做基本 canvas 繪圖（自由畫），之後再研究算式格 */
   (function () {
@@ -1227,9 +1228,14 @@
       setTimeout(function(){ beep(1568,.55,'sine',.09); }, 520);
     }
     function sfxTapS(){ beep(420,.05,'sine',.05); }
-    /* 戰鬥音效：揮擊（破空下滑）→ 命中（街頭霸王三層撞擊）→ 爆破 */
-    function sfxSlash(){ noiseBurst({ type: 'bandpass', f1: 2600, f2: 360, q: 1.4, dur: 0.18, gain: 0.36, attack: 0.015, decay: 0.30 }); }
+    /* 戰鬥音效（3.11.1）：改用 battle-sfx.js 的 SF3 打擊／防禦 WAV —
+       寵物出手／怪被打／怪被殺 都按角色揀聲；未載入或音效關閉時 fallback 舊合成音 */
+    function sfxSlash(){
+      if (window.BattleSfx && BattleSfx.swing(petInfo && petInfo.k)) return;
+      noiseBurst({ type: 'bandpass', f1: 2600, f2: 360, q: 1.4, dur: 0.18, gain: 0.36, attack: 0.015, decay: 0.30 });
+    }
     function sfxHit(){
+      if (window.BattleSfx && cur && cur.m && BattleSfx.hit(cur.m.k, cur.s === 2)) return;
       if (window.Juice && window.Juice.sample && window.Juice.sample('hit', 0.9)) return;
       /* ① 低頻重擊（sine 150→42Hz，落地那一下的重量） */
       sweep({ f1: 150, f2: 42, type: 'sine', dur: 0.18, gain: 0.9 });
@@ -1238,7 +1244,11 @@
       /* ③ 高頻脆裂（1800Hz 以上噪音，街霸那種玻璃碎掉的尾音） */
       noiseBurst({ type: 'highpass', f1: 1800, dur: 0.07, gain: 0.5, decay: 0.22 });
     }
-    function sfxBoom(){ if (window.Juice && window.Juice.sample && window.Juice.sample('boom', 1.0)) return; beep(60,.35,'sawtooth',.14); setTimeout(function(){ beep(180,.25,'triangle',.08); }, 60); }
+    function sfxBoom(){
+      if (window.BattleSfx && cur && cur.m && BattleSfx.kill(cur.m.k, cur.s === 2)) return;
+      if (window.Juice && window.Juice.sample && window.Juice.sample('boom', 1.0)) return;
+      beep(60,.35,'sawtooth',.14); setTimeout(function(){ beep(180,.25,'triangle',.08); }, 60);
+    }
     /* 結算大獎（賭場老虎機→彈珠機→馬利歐金幣雨→大獎收尾） */
     function sfxReward(){
       if (window.Juice && window.Juice.sample && window.Juice.sample('jackpot', 0.9)) return;
@@ -3287,6 +3297,7 @@
         window.Juice.banner('✨ 異色怪物 出現！', { ms: 1800, target: arenaEl });
       } else if (isBoss && window.Juice) {
         window.Juice.fx('boss');
+        if (window.BattleSfx) BattleSfx.boss(m.k);   /* 首領登場重擊（SF3 WAV） */
         window.Juice.flash('rgba(120,20,10,.55)', 140);
         shakeArena();
         window.Juice.banner('👑 BOSS 出現！', { ms: 1500, target: arenaEl });
@@ -3752,9 +3763,9 @@
       burst(pt.x, pt.y, '#fde047', 14);
       burst(pt.x, pt.y, '#fff', 8);
       sfxBoom();
-      /* 打死那一下：假慢動作（凍 + 推近 + 白閃）+ 彩帶 */
+      /* 打死那一下：假慢動作（凍 + 推近 + 白閃）+ 彩帶
+         （sfxBoom 已經播咗擊殺聲，唔好再 Juice.fx('boom') 重複播） */
       if (window.Juice) {
-        window.Juice.fx('boom');
         window.Juice.slowmo(190, arenaEl);
         var ar2 = arenaEl ? arenaEl.getBoundingClientRect() : null;
         if (ar2) window.Juice.confetti(14, { x: ar2.left + pt.x, y: ar2.top + pt.y });
@@ -4089,7 +4100,9 @@
       sfxWrongS();
       if (window.Juice) {
         window.Juice.flash('rgba(190,30,30,.16)', 110);
-        window.Juice.fx('hit');
+        /* 答錯＝怪衝過來、寵物擋住 → 換成「防禦／格擋」WAV（按怪物屬性揀聲）；
+           未載入／音效關閉時才 fallback 舊 hit 合成音 */
+        if (!(window.BattleSfx && cur && cur.m && BattleSfx.defend(cur.m.k, cur.s === 2))) window.Juice.fx('hit');
       }
       /* 不給正確答案：答錯本身就已經黑掉，避免「亂點也能看答案」 */
       var _psec = penaltySecs(wrongCount, _spamNow);
@@ -4230,6 +4243,6 @@ window.addEventListener('load', function () {
   }, true);
 })();
 </script>
-<script src="orient.js?v=3.11.0"></script>
+<script src="orient.js?v=3.11.1"></script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script></body>
 </html>
