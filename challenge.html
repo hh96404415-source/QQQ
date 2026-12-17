@@ -561,8 +561,8 @@
     #padPane:not(.noPad) #hzWrap{padding:10px}
   }
 </style>
-<link rel="stylesheet" href="fonts/theme.css?v=3.12.0">
-<script>window.__VER__="3.12.0";</script><style>*{touch-action:manipulation}</style></head>
+<link rel="stylesheet" href="fonts/theme.css?v=3.12.1">
+<script>window.__VER__="3.12.1";</script><style>*{touch-action:manipulation}</style></head>
 <body>
 <div id="app">
   <div id="topbar">
@@ -746,18 +746,18 @@
   </div>
 </div>
 
-<script src="hw/hanzi-writer.min.js?v=3.12.0"></script>
-<script src="hw/hwlist.js?v=3.12.0"></script>
-<script src="hw/hwdata1.js?v=3.12.0"></script>
-<script src="petlang.js?v=3.12.0"></script>
-<script src="snd.js?v=3.12.0"></script>
-<script src="juice.js?v=3.12.0"></script>
-<script src="battle-sfx.js?v=3.12.0"></script>
-<script src="motion.js?v=3.12.0"></script>
-<script src="player.js?v=3.12.0"></script>
-<script src="time.js?v=3.12.0"></script>
-<script src="qb.js?v=3.12.0"></script>
-<script src="qa-audio.js?v=3.12.0"></script>
+<script src="hw/hanzi-writer.min.js?v=3.12.1"></script>
+<script src="hw/hwlist.js?v=3.12.1"></script>
+<script src="hw/hwdata1.js?v=3.12.1"></script>
+<script src="petlang.js?v=3.12.1"></script>
+<script src="snd.js?v=3.12.1"></script>
+<script src="juice.js?v=3.12.1"></script>
+<script src="battle-sfx.js?v=3.12.1"></script>
+<script src="motion.js?v=3.12.1"></script>
+<script src="player.js?v=3.12.1"></script>
+<script src="time.js?v=3.12.1"></script>
+<script src="qb.js?v=3.12.1"></script>
+<script src="qa-audio.js?v=3.12.1"></script>
 <script>
   /* 手寫板：先做基本 canvas 繪圖（自由畫），之後再研究算式格 */
   (function () {
@@ -2025,6 +2025,33 @@
       try { paintUnitBtn(); renderUnitList(); } catch (e) {}
     }
     window.__learn = { get units() { return LEARN_UNITS; }, get grade() { return LEARN_GRADE; }, apply: applyLearnCfg };
+    /* 3.12.0：單元 → 題庫 skill。家長揀咗單元，遠端題（Firebase 題庫）都只抽對應 skill；
+       題庫暫時未補到該 skill 就由 QB.pick 自動退回原本（level+subject）邏輯，唔會冇題出。 */
+    var UNIT_SKILLS = {
+      p1_add10: ['M.ADD'], p1_sub10: ['M.SUB'], p1_add20: ['M.ADD'], p1_sub20: ['M.SUB'],
+      p1_cmp: ['M.COMP'], p1_seq: ['M.SEQ'], p1_word: ['M.WORD'], p1_fill: ['M.ADD', 'M.SUB'],
+      p2_add100: ['M.ADD'], p2_sub100: ['M.SUB'], p2_mul: ['M.MUL'], p2_div: ['M.DIV'],
+      p2_word: ['M.WORD'], p2_wordcmp: ['M.WORDCMP'], p2_money: ['M.MONEY'], p2_op: ['M.OP'],
+      p3_add1000: ['M.ADD'], p3_sub1000: ['M.SUB'], p3_mul2x1: ['M.MUL'], p3_div2: ['M.DIV'],
+      p3_word: ['M.WORD'], p3_wordavg: ['M.WORD'], p3_clock: ['M.CLOCK'], p3_frac: ['M.FRAC'],
+      e1_abc: ['E.LETTER'], e1_word: ['E.VOCAB'], e1_color: ['E.VOCAB'], e1_num: ['E.VOCAB'],
+      e2_word: ['E.VOCAB'], e2_spell: ['E.SPELL'], e2_plural: ['E.PLURAL'], e2_prep: ['E.PREP'],
+      e2_sent: ['E.SENT'], e3_sent: ['E.SENT'],
+      c1_fanyi: ['C.VOCAB'], c1_liangci: ['C.MW'], c1_biaodian: ['C.FORM'],
+      c2_ciyu: ['C.VOCAB'], c2_zaoju: ['C.SENT']
+    };
+    function skillsForLearn(subj) {
+      if (!LEARN_UNITS || !LEARN_UNITS.length) return null;
+      var out = [], i, j;
+      for (i = 0; i < LEARN_UNITS.length; i++) {
+        if (LEARN_UNITS[i] === 'mix_all') return null;   /* 綜合＝全部開放 */
+        var sk = UNIT_SKILLS[LEARN_UNITS[i]];
+        if (!sk) continue;
+        for (j = 0; j < sk.length; j++) if (out.indexOf(sk[j]) < 0) out.push(sk[j]);
+      }
+      return out.length ? out : null;
+    }
+    window.__skillsForLearn = skillsForLearn;
     function gradeName(g) { return g === 1 ? '一年級' : g === 2 ? '二年級' : '三年級'; }
     function paintUnitBtn() {
       var u = unitById(curUnit);
@@ -2117,7 +2144,7 @@
     function qaFetch(subj, cb) {
       /* 1) 本機題庫優先：Firebase 開場抓一次，之後抽題 0 延遲 */
       if (window.QB && window.QB.ready()) {
-        var local = window.QB.pick(qaLevel(), SUBJ_API[subj], Q_FETCH_N);
+        var local = window.QB.pick(qaLevel(), SUBJ_API[subj], Q_FETCH_N, skillsForLearn(subj));
         if (local && local.length) {
           pushRemote(local, subj);
           qaFail[subj] = 0;
@@ -4248,6 +4275,6 @@ window.addEventListener('load', function () {
   }, true);
 })();
 </script>
-<script src="orient.js?v=3.12.0"></script>
+<script src="orient.js?v=3.12.1"></script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script></body>
 </html>

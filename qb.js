@@ -164,9 +164,18 @@
   }
 
   // 抽 n 題：先排除「答對過」的，不夠才放寬
-  function pick(level, subject, n) {
+  // 3.12.0：skills 有值＝只抽對應 skill 的題（家長揀咗單元）；該 skill 冇題就照舊全抽，唔會冇題出
+  function pick(level, subject, n, skills) {
     var q = list(level, subject);
     var ids = Object.keys(q);
+    var wantSkills = (skills || []).map(function (s) { return String(s).toUpperCase(); }).filter(Boolean);
+    if (wantSkills.length) {
+      var only = ids.filter(function (id) {
+        var sk = String((q[id] && q[id][3]) || '').toUpperCase();
+        return sk && wantSkills.indexOf(sk) >= 0;
+      });
+      if (only.length) ids = only;
+    }
     if (!ids.length) return [];
     var fresh = [], stale = [];
     for (var i = 0; i < ids.length; i++) {
