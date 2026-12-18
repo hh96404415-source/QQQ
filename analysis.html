@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="三問">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.92em%22 font-size=%2292%22%3E%F0%9F%90%B2%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="fonts/theme.css?v=3.12.3">
+<link rel="stylesheet" href="fonts/theme.css?v=3.12.4">
 <style>
   *{box-sizing:border-box}
   html,body{margin:0;padding:0;background:#060a11;color:#e8eefc;
@@ -139,7 +139,7 @@
   .lbtns .btn{padding:10px 16px}
   #learnMsg{font-size:13px;font-weight:800;color:#86efac}
 </style>
-<script>window.__VER__="3.12.3";</script><style>*{touch-action:manipulation}</style></head>
+<script>window.__VER__="3.12.4";</script><style>*{touch-action:manipulation}</style></head>
 <body>
 <div id="wrap">
   <div class="top">
@@ -153,8 +153,8 @@
   </div>
 </div>
 
-<script src="report-lib.js?v=3.12.3"></script>
-<script src="parent-admin.js?v=3.12.3"></script>
+<script src="report-lib.js?v=3.12.4"></script>
+<script src="parent-admin.js?v=3.12.4"></script>
 <script>
 'use strict';
 var ITEMS = [], CFG = {}, NAME = '', LEVELTXT = '', REPORT = null, LEARN = null;
@@ -550,6 +550,11 @@ function renderLearn(){
     '<select id="learnGrade">' + ['', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6'].map(function (g) {
       return '<option value="' + g + '"' + (g === grade ? ' selected' : '') + '>' + (g || '未設定') + '</option>';
     }).join('') + '</select></div>';
+  /* 3.12.4：新題自動朗讀（默認開） */
+  var autoOn = !(LEARN && LEARN.auto_read === 0);
+  h += '<div class="lrow"><label class="lchip" style="font-size:13px;font-weight:900;color:#c4b5fd">' +
+    '<input type="checkbox" id="learnAutoRead"' + (autoOn ? ' checked' : '') +
+    '> 出新題自動朗讀（唔使小朋友自己撳 🔊）</label></div>';
 
   function chips(list) {
     return '<div class="lchips">' + list.map(function (u) {
@@ -592,16 +597,18 @@ function renderLearn(){
         units.push(c.getAttribute('data-unit'));
       });
       var gr = box.querySelector('#learnGrade');
+      var ar = box.querySelector('#learnAutoRead');
+      var autoRead = (ar && ar.checked) ? 1 : 0;
       var msg = box.querySelector('#learnMsg');
       if (msg) msg.textContent = '儲存中…';
       t.disabled = true;
-      ParentAdmin.post('parentEdit', { user_id: Number(PARAMS.uid), op: 'setLearn', value: { units: units, grade: gr ? gr.value : '' } }, function (err, d) {
+      ParentAdmin.post('parentEdit', { user_id: Number(PARAMS.uid), op: 'setLearn', value: { units: units, grade: gr ? gr.value : '', auto_read: autoRead } }, function (err, d) {
         t.disabled = false;
         if (err || !d || !d.ok){
           if (msg) msg.textContent = '✗ ' + ((d && d.error) || err || '儲存失敗');
           return;
         }
-        LEARN = d.learn || { units: units, grade: gr ? gr.value : '' };
+        LEARN = d.learn || { units: units, grade: gr ? gr.value : '', auto_read: autoRead };
         LEVELTXT = LEARN.grade || LEVELTXT;
         if (msg) msg.textContent = '✓ ' + (d.note || '已儲存') + (units.length ? '' : '（全部開放）');
       });

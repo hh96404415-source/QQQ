@@ -16,6 +16,8 @@
   /* manifest 會隨題庫更新（分桶／修正）；CDN 對固定路徑有長快取，
      所以用「版本化目錄」manifest/v2/ —— 改版時只改這裡的 v2→v3，快取自動失效。 */
   var MANS = [
+    'https://raw.githubusercontent.com/hh96404415-source/QQQ-audio/main/manifest/v4/',
+    'https://cdn.jsdelivr.net/gh/hh96404415-source/QQQ-audio@main/manifest/v4/',
     'https://raw.githubusercontent.com/hh96404415-source/QQQ-audio/main/manifest/v3/',
     'https://cdn.jsdelivr.net/gh/hh96404415-source/QQQ-audio@main/manifest/v3/',
     'https://raw.githubusercontent.com/hh96404415-source/QQQ-audio/main/manifest/v2/',
@@ -290,8 +292,12 @@
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
-  /* 任何觸碰立即停（capture 先於按鈕自己的 click，所以按 🔊 會先停再播，不會疊音） */
-  document.addEventListener('pointerdown', function () { if (playing) stop(); }, true);
+  /* 任何觸碰立即停（capture 先於按鈕自己的 click，所以按 🔊 會先停再播，不會疊音）。
+     3.12.4：記住「朗讀中被觸碰打斷」的時刻，挑戰頁據此拒絕作答（唔可以撳一下跳過讀題）。 */
+  var cutAtMs = 0;
+  document.addEventListener('pointerdown', function () {
+    if (playing) { cutAtMs = Date.now(); stop(); }
+  }, true);
   window.addEventListener('blur', function () { if (playing) stop(); });
 
   window.QAudio = {
@@ -301,6 +307,8 @@
     stop: stop,
     /* 正在讀題（挑戰頁據此擋住作答：題目還沒讀完不准答） */
     playing: function () { return playing; },
+    /* 上次「朗讀中被打斷」的時間戳（0＝冇試過）；挑戰頁用 500ms 窗口擋亂撳 */
+    cutAt: function () { return cutAtMs; },
     ready: function (qid, level, subject) { return !!entry(qid, level, subject); }
   };
 })();

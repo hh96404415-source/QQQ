@@ -561,8 +561,8 @@
     #padPane:not(.noPad) #hzWrap{padding:10px}
   }
 </style>
-<link rel="stylesheet" href="fonts/theme.css?v=3.12.3">
-<script>window.__VER__="3.12.3";</script><style>*{touch-action:manipulation}</style></head>
+<link rel="stylesheet" href="fonts/theme.css?v=3.12.4">
+<script>window.__VER__="3.12.4";</script><style>*{touch-action:manipulation}</style></head>
 <body>
 <div id="app">
   <div id="topbar">
@@ -746,18 +746,18 @@
   </div>
 </div>
 
-<script src="hw/hanzi-writer.min.js?v=3.12.3"></script>
-<script src="hw/hwlist.js?v=3.12.3"></script>
-<script src="hw/hwdata1.js?v=3.12.3"></script>
-<script src="petlang.js?v=3.12.3"></script>
-<script src="snd.js?v=3.12.3"></script>
-<script src="juice.js?v=3.12.3"></script>
-<script src="battle-sfx.js?v=3.12.3"></script>
-<script src="motion.js?v=3.12.3"></script>
-<script src="player.js?v=3.12.3"></script>
-<script src="time.js?v=3.12.3"></script>
-<script src="qb.js?v=3.12.3"></script>
-<script src="qa-audio.js?v=3.12.3"></script>
+<script src="hw/hanzi-writer.min.js?v=3.12.4"></script>
+<script src="hw/hwlist.js?v=3.12.4"></script>
+<script src="hw/hwdata1.js?v=3.12.4"></script>
+<script src="petlang.js?v=3.12.4"></script>
+<script src="snd.js?v=3.12.4"></script>
+<script src="juice.js?v=3.12.4"></script>
+<script src="battle-sfx.js?v=3.12.4"></script>
+<script src="motion.js?v=3.12.4"></script>
+<script src="player.js?v=3.12.4"></script>
+<script src="time.js?v=3.12.4"></script>
+<script src="qb.js?v=3.12.4"></script>
+<script src="qa-audio.js?v=3.12.4"></script>
 <script>
   /* 手寫板：先做基本 canvas 繪圖（自由畫），之後再研究算式格 */
   (function () {
@@ -2015,6 +2015,8 @@
        LEARN_UNITS 與 LEARN_GRADE 由挑戰頁的 myStatus 取得。 */
     var LEARN_UNITS = null;
     var LEARN_GRADE = 0;
+    /* 3.12.4：新題自動朗讀（家長在學習設定可關）。1＝開（默認）、0＝關 */
+    var LEARN_AUTO_READ = 1;
     function learnGradeNum() {
       var g = String(LEARN_GRADE || '');
       var m = g.toUpperCase().match(/^(?:P|G)?([123])/);
@@ -2048,6 +2050,7 @@
     function applyLearnCfg(learn) {
       LEARN_UNITS = (learn && Array.isArray(learn.units) && learn.units.length) ? learn.units.slice() : null;
       LEARN_GRADE = (learn && learn.grade) || '';
+      LEARN_AUTO_READ = (learn && learn.auto_read === 0) ? 0 : 1;
       var first = null;
       if (learnActive()) {
         for (var i = 0; i < MATH_UNITS.length; i++) {
@@ -2059,7 +2062,7 @@
       if (first && !unitAllowed(unitById(curUnit))) curUnit = first;
       try { paintUnitBtn(); renderUnitList(); } catch (e) {}
     }
-    window.__learn = { get units() { return LEARN_UNITS; }, get grade() { return LEARN_GRADE; }, apply: applyLearnCfg };
+    window.__learn = { get units() { return LEARN_UNITS; }, get grade() { return LEARN_GRADE; }, get autoRead() { return LEARN_AUTO_READ; }, apply: applyLearnCfg };
     /* 3.12.0：單元 → 題庫 skill。家長揀咗單元，遠端題（Firebase 題庫）都只抽對應 skill；
        題庫暫時未補到該 skill 就由 QB.pick 自動退回原本（level+subject）邏輯，唔會冇題出。 */
     var UNIT_SKILLS = {
@@ -2727,6 +2730,16 @@
         } else {
           QAudio.unmount();
         }
+      }
+      /* 3.12.4：新題自動朗讀（唔使小朋友自己撳 🔊）。只有題庫題有預錄音檔；
+         讀緊時選項變暗，作答由 click 內 QAudio.playing() 自然擋住。家長可關。 */
+      if (LEARN_AUTO_READ && !isHanzi && q && q.type === 'remote' && q.remoteId) {
+        var _arq = q.remoteId;
+        setTimeout(function () {
+          if (!q || q.type !== 'remote' || q.remoteId !== _arq) return;   /* 已換題 */
+          if (penaltyActive()) return;                                    /* 凍結中唔讀 */
+          try { qRead(); } catch (e) {}
+        }, 320);
       }
       qaT0 = Date.now();
       qT0 = Date.now();
@@ -3549,7 +3562,7 @@
         if (err || !d || !d.ok) return;
         try {
           var lc = d.learn || null;
-          applyLearnCfg(lc ? { units: lc.units, grade: lc.grade || d.grade || '' } : (d.grade ? { units: [], grade: d.grade } : null));
+          applyLearnCfg(lc ? { units: lc.units, grade: lc.grade || d.grade || '', auto_read: lc.auto_read } : (d.grade ? { units: [], grade: d.grade } : null));
         } catch (e) {}
         if (typeof d.coins === 'number') { coins = d.coins; serverCoins = d.coins; paintScoreTime(); }
         var ss = d.session || {};
@@ -3600,6 +3613,11 @@
         if (penaltyActive()) return;                       /* 答錯倒數中：不能答 */
         if (window.QAudio && QAudio.playing()) {           /* 題目還沒讀完：不能答 */
           fb.textContent = '🔊 先聽完題目再答（不用急）';
+          return;
+        }
+        /* 3.12.4：朗讀中被撳一下就停 → 呢一下唔算作答（唔可以靠亂撳跳過讀題） */
+        if (window.QAudio && QAudio.cutAt && QAudio.cutAt() && (Date.now() - QAudio.cutAt() < 500)) {
+          fb.textContent = '🔊 朗讀未完，撳 🔊 重聽一次';
           return;
         }
         optionsEl.classList.remove('reading');             /* 朗讀已結束／被停掉 → 收起變暗 */
@@ -4353,6 +4371,6 @@ window.addEventListener('load', function () {
   }, true);
 })();
 </script>
-<script src="orient.js?v=3.12.3"></script>
+<script src="orient.js?v=3.12.4"></script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script></body>
 </html>
