@@ -1376,6 +1376,21 @@
                    answer: ans, options: shuffle(opts) };
         } },
 
+      /* ── 圖形／規律（3.12.2 新增：對應 M.COUNT；純符號、免圖片） ── */
+      { id: 'p1_shape', g: 1, name: '數圖形', gen: function () {
+          var SH = ['●', '○', '△', '□', '★', '▲'], a = pickOne(SH), b = pickOne(SH);
+          while (b === a) b = pickOne(SH);
+          var na = rnd(2, 7), nb = rnd(2, 7), row = [], i, j, t;
+          for (i = 0; i < na; i++) row.push(a);
+          for (i = 0; i < nb; i++) row.push(b);
+          for (i = row.length - 1; i > 0; i--) { j = rnd(0, i); t = row[i]; row[i] = row[j]; row[j] = t; }
+          var pool = [na], cand = [na + 1, na - 1, nb, na + 2, nb - 1];
+          for (i = 0; i < cand.length && pool.length < 4; i++) {
+            if (cand[i] >= 0 && pool.indexOf(cand[i]) < 0) pool.push(cand[i]);
+          }
+          return { text: row.join(' ') + '，一共有幾個 ' + a + '？', answer: na, options: shuffle(pool) };
+        } },
+
       /* ── 二年級 ── */
       { id: 'p2_add100', g: 2, name: '兩位數加法', gen: function () {
           var a = rnd(11, 69), b = rnd(11, 99 - a);
@@ -1392,6 +1407,20 @@
       { id: 'p2_div', g: 2, name: '除法（整除）', gen: function () {
           var b = rnd(2, 9), qq = rnd(2, 9);
           return { text: (b * qq) + ' ÷ ' + b + ' = ?', answer: qq, spread: 2 };
+        } },
+      { id: 'p2_pattern', g: 2, name: '圖形規律', gen: function () {
+          var SH = ['●', '○', '△', '□', '★', '▲'], a = pickOne(SH), b = pickOne(SH), c = pickOne(SH);
+          while (b === a) b = pickOne(SH);
+          while (c === a || c === b) c = pickOne(SH);
+          var m = Math.random(), seq, ans, pool, i;
+          if (m < 0.42) { seq = [a, b, a, b, a]; ans = b; pool = [ans, a, c]; }
+          else if (m < 0.72) { seq = [a, a, b, b, a]; ans = a; pool = [ans, b, c]; }
+          else { seq = [a, b, c, a, b]; ans = c; pool = [ans, a, b]; }
+          var SH2 = ['●', '○', '△', '□', '★', '▲', '■', '◆'];
+          for (i = 0; i < SH2.length && pool.length < 4; i++) {
+            if (pool.indexOf(SH2[i]) < 0) pool.push(SH2[i]);
+          }
+          return { text: seq.join(' ') + ' （ ）', answer: ans, options: shuffle(pool) };
         } },
 
       /* ── 三年級 ── */
@@ -2030,6 +2059,7 @@
     var UNIT_SKILLS = {
       p1_add10: ['M.ADD'], p1_sub10: ['M.SUB'], p1_add20: ['M.ADD'], p1_sub20: ['M.SUB'],
       p1_cmp: ['M.COMP'], p1_seq: ['M.SEQ'], p1_word: ['M.WORD'], p1_fill: ['M.ADD', 'M.SUB'],
+      p1_shape: ['M.COUNT'], p2_pattern: ['M.PATTERN'],
       p2_add100: ['M.ADD'], p2_sub100: ['M.SUB'], p2_mul: ['M.MUL'], p2_div: ['M.DIV'],
       p2_word: ['M.WORD'], p2_wordcmp: ['M.WORDCMP'], p2_money: ['M.MONEY'], p2_op: ['M.OP'],
       p3_add1000: ['M.ADD'], p3_sub1000: ['M.SUB'], p3_mul2x1: ['M.MUL'], p3_div2: ['M.DIV'],
