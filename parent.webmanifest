@@ -1,0 +1,17 @@
+{
+  "id": "./parent.html",
+  "name": "三問 · 家長",
+  "short_name": "三問家長",
+  "description": "家長管理：孩子、錢與時間、家庭參數",
+  "lang": "zh-Hant",
+  "start_url": "./parent.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
