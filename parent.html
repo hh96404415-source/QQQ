@@ -15,144 +15,143 @@
 <style>
   *{box-sizing:border-box}
   html,body{margin:0;height:100%}
-  body{background:#0b1220;color:#e2e8f0;-webkit-font-smoothing:antialiased}
+  body{background:#0b1220;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;-webkit-font-smoothing:antialiased}
   #bg{position:fixed;inset:0;background:url("images/bg_farm.webp") center bottom/cover no-repeat;
       filter:saturate(.7) brightness(.22) blur(2px);z-index:0}
   #veil{position:fixed;inset:0;background:linear-gradient(180deg,rgba(8,13,24,.92),rgba(8,13,24,.97));z-index:0}
 
-  #top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;
-       padding:14px 22px;background:rgba(10,16,28,.92);border-bottom:1px solid rgba(255,255,255,.08);
+  #top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:8px;
+       padding:8px 12px;background:rgba(10,16,28,.92);border-bottom:1px solid rgba(255,255,255,.08);
        backdrop-filter:blur(8px)}
-  #top h1{margin:0;font-size:19px;font-weight:900;color:#fbbf24}
-  #homeBtn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:0 0 auto;
-           border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
-           text-decoration:none;font-size:18px;line-height:1;transition:transform .12s,background .12s}
+  #top h1{margin:0;font-size:16px;font-weight:900;color:#fbbf24;white-space:nowrap}
+  #homeBtn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;flex:0 0 auto;
+           border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
+           text-decoration:none;font-size:16px;line-height:1;transition:transform .12s,background .12s}
   #homeBtn:hover{background:rgba(255,255,255,.12);transform:translateY(-1px)}
   #homeBtn:active{transform:scale(.94)}
-  #top .sub{font-size:12.5px;color:#94a3b8;font-weight:700}
-  #who{margin-left:auto;display:flex;gap:8px}
-  .whoBtn{font:inherit;font-size:13px;font-weight:900;padding:7px 14px;min-height:36px;border-radius:999px;
+  #top .sub{font-size:11px;color:#94a3b8;font-weight:700}
+  #who{margin-left:auto;display:flex;gap:6px}
+  .whoBtn{font:inherit;font-size:11.5px;font-weight:900;padding:4px 10px;min-height:28px;border-radius:999px;
           background:rgba(255,255,255,.06);color:#cbd5e1;border:1px solid rgba(255,255,255,.14);
           display:inline-flex;align-items:center;white-space:nowrap}
   .whoBtn.on{background:rgba(251,191,36,.16);color:#fbbf24;border-color:rgba(251,191,36,.55)}
-  #toKid{margin-left:6px;font-size:13px;font-weight:900;color:#7dd3fc;text-decoration:none;
-         padding:9px 14px;border-radius:999px;border:1px solid rgba(125,211,252,.35);
-         background:rgba(125,211,252,.10);white-space:nowrap;min-height:40px;display:inline-flex;align-items:center}
+  #toKid{margin-left:6px;font-size:12px;font-weight:900;color:#7dd3fc;text-decoration:none;
+         padding:5px 10px;border-radius:999px;border:1px solid rgba(125,211,252,.35);
+         background:rgba(125,211,252,.10);white-space:nowrap;min-height:30px;display:inline-flex;align-items:center}
   #toKid:active{transform:translateY(1px)}
 
-  #wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:18px 22px 90px}
+  #wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:10px 12px 24px}
 
-  .card{background:rgba(17,26,43,.88);border:1px solid rgba(255,255,255,.09);border-radius:18px;
-        padding:20px 22px;margin-bottom:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .card{background:rgba(17,26,43,.88);border:1px solid rgba(255,255,255,.09);border-radius:14px;
+        padding:10px 11px;margin-bottom:10px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
   #familyCard{border-color:rgba(251,191,36,.24);
-        background:linear-gradient(180deg,rgba(251,191,36,.06),rgba(17,26,43,.92) 170px);
+        background:linear-gradient(180deg,rgba(251,191,36,.06),rgba(17,26,43,.92) 90px);
         box-shadow:0 18px 50px rgba(0,0,0,.45)}
-  .kicker{font-size:12.5px;font-weight:900;letter-spacing:.16em;color:#64748b}
-  h2{margin:6px 0 14px;font-size:21px;font-weight:900;color:#f8fafc}
-  .why{font-size:13.5px;color:#94a3b8;line-height:1.7}
+  h2{margin:0;font-size:18px;font-weight:900;color:#f8fafc}
+  .why{font-size:12px;color:#94a3b8;line-height:1.55}
   .why.bad{color:#fca5a5}
-  .honest{font-size:12.5px;color:#94a3b8;line-height:1.75;margin-top:12px;padding-top:10px;
-          border-top:1px dashed rgba(255,255,255,.12)}
 
   /* ── 家庭名片頭部 ── */
-  .famHead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px 14px;flex-wrap:wrap}
-  .famHeadMain{min-width:0}
-  #famName{margin:5px 0 0;font-size:23px;font-weight:900;color:#fde68a;line-height:1.25;overflow-wrap:anywhere}
-  .famSide{display:flex;flex-direction:column;align-items:flex-end;gap:7px}
-  .updAt{font-size:12px;font-weight:800;color:#94a3b8;white-space:nowrap}
-  #refreshBtn{appearance:none;min-height:40px;padding:9px 14px;border-radius:999px;font:inherit;font-size:13px;
+  .famHead{display:flex;align-items:center;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}
+  .famHeadMain{min-width:0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  #famName{margin:0;font-size:18px;font-weight:900;color:#fde68a;line-height:1.2;overflow-wrap:anywhere}
+  .famSide{display:flex;flex-direction:row;align-items:center;gap:5px;margin-left:auto}
+  .updAt{font-size:10.5px;font-weight:800;color:#94a3b8;white-space:nowrap}
+  #refreshBtn{appearance:none;min-height:28px;padding:4px 7px;border-radius:8px;font:inherit;font-size:14px;line-height:1;
               font-weight:900;cursor:pointer;color:#fbbf24;background:rgba(251,191,36,.12);
               border:1px solid rgba(251,191,36,.45);white-space:nowrap;transition:transform .12s,background .12s,opacity .15s}
   #refreshBtn:hover{background:rgba(251,191,36,.2)}
   #refreshBtn:active{transform:scale(.96)}
   #refreshBtn:disabled{opacity:.55;cursor:default}
 
-  .loadErr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 0;padding:10px 12px;
-           border-radius:12px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);
-           color:#fca5a5;font-size:13px;font-weight:800;line-height:1.6}
+  .loadErr{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:7px 0 0;padding:6px 8px;
+           border-radius:9px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);
+           color:#fca5a5;font-size:11.5px;font-weight:800;line-height:1.45}
   .loadErr[hidden]{display:none}
-  #loadErrMsg{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
-  #retryBtn{appearance:none;min-height:40px;padding:8px 16px;border-radius:10px;font:inherit;font-size:13px;
+  #loadErrMsg{flex:1 1 160px;min-width:0;overflow-wrap:anywhere}
+  #retryBtn{appearance:none;min-height:30px;padding:5px 11px;border-radius:8px;font:inherit;font-size:11.5px;
             font-weight:900;cursor:pointer;color:#3b2405;background:linear-gradient(#fbbf24,#f59e0b);border:none}
   #retryBtn:active{transform:scale(.96)}
 
   /* ── 全家參數 ── */
-  #paramStrip{border:1px solid rgba(52,211,153,.22);border-left:4px solid #34d399;background:rgba(52,211,153,.06);
-              border-radius:14px;padding:12px 14px;margin:14px 0 16px}
-  .psHead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:9px}
-  .psTitle{font-size:13.5px;font-weight:900;color:#a7f3d0;letter-spacing:.02em}
-  .psSub{font-size:11.5px;font-weight:800;color:#64748b}
-  .pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-  .pf{display:flex;flex-direction:column;gap:4px;background:rgba(8,13,24,.5);
-      border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:8px 11px;min-width:0;cursor:text}
+  #paramStrip{border:1px solid rgba(52,211,153,.22);border-left:3px solid #34d399;background:rgba(52,211,153,.06);
+              border-radius:10px;padding:7px 8px;margin:8px 0 9px}
+  .psHead{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px}
+  .psTitle{font-size:12px;font-weight:900;color:#a7f3d0;letter-spacing:.02em}
+  #paramMsg{font-size:11px;font-weight:800;color:#94a3b8;margin-left:auto;overflow-wrap:anywhere}
+  #paramMsg.ok{color:#86efac}
+  #paramMsg.bad{color:#fca5a5}
+  .pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .pf{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:0 3px;background:rgba(8,13,24,.5);
+      border:1px solid rgba(255,255,255,.09);border-radius:8px;padding:3px 6px;min-width:0;cursor:text}
   .pf:focus-within{border-color:rgba(52,211,153,.5);background:rgba(8,13,24,.72)}
-  .pf > span{font-size:12px;font-weight:900;color:#93a4c0}
-  .pf input{width:100%;min-width:0;border:none;background:transparent;color:#fde68a;font-size:21px;font-weight:900;
-            font-family:inherit;outline:none;padding:0;min-height:30px}
+  .pf > span{grid-column:1/-1;font-size:10px;font-weight:900;color:#93a4c0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pf input{width:100%;min-width:0;border:none;background:transparent;color:#fde68a;font-size:16px;font-weight:900;
+            font-family:inherit;outline:none;padding:0;min-height:23px;-moz-appearance:textfield}
+  .pf input::-webkit-outer-spin-button,.pf input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
   .pf input:disabled{color:#64748b;-webkit-text-fill-color:#64748b;opacity:1}
-  .pf em{font-size:11px;font-weight:800;color:#64748b;font-style:normal}
-  .pbtns{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
-  #paramSave{appearance:none;border:none;border-radius:11px;min-height:42px;padding:10px 18px;font-size:14px;
+  .pf em{font-size:9px;font-weight:800;color:#64748b;font-style:normal;line-height:23px;white-space:nowrap}
+  #paramSave{appearance:none;border:none;border-radius:8px;min-height:30px;padding:4px 10px;font-size:11.5px;
              font-weight:900;background:linear-gradient(#34d399,#059669);color:#022c22;cursor:pointer;
              font-family:inherit;transition:box-shadow .15s,transform .12s,opacity .15s}
   #paramSave:disabled{opacity:.5;cursor:default}
   #paramSave:active{transform:scale(.97)}
   #paramSave.dirty{box-shadow:0 0 0 2px rgba(52,211,153,.45),0 0 16px rgba(52,211,153,.28)}
-  #paramMsg{font-size:13px;font-weight:800;color:#94a3b8;min-height:18px;overflow-wrap:anywhere}
-  #paramMsg.ok{color:#86efac}
-  #paramMsg.bad{color:#fca5a5}
 
   /* ── 孩子名片 ── */
-  #kidsHead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:9px}
-  .secLabel{font-size:14px;font-weight:900;color:#e2e8f0}
-  #kidCount{font-size:12px;font-weight:800;color:#94a3b8}
-  .secHint{font-size:11.5px;font-weight:800;color:#64748b}
-  #kidGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+  #kidsHead{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:0 0 5px}
+  .secLabel{font-size:12px;font-weight:900;color:#e2e8f0}
+  #kidCount{font-size:10.5px;font-weight:800;color:#94a3b8}
+  #kidGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:8px;align-items:start}
   #kidGrid > .why{grid-column:1/-1}
-  .kidcard{border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:13px 14px;
-           background:rgba(255,255,255,.04);display:flex;flex-direction:column;gap:9px;min-width:0;
+  .kidcard{border:1px solid rgba(255,255,255,.1);border-radius:11px;padding:7px 9px;
+           background:rgba(255,255,255,.04);display:flex;flex-direction:column;gap:4px;min-width:0;
            transition:border-color .15s,opacity .15s}
   .kidcard.busy{border-color:rgba(251,191,36,.38)}
-  .khd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .kav{font-size:25px;line-height:1}
-  .knm{font-size:18px;font-weight:900;color:#f8fafc;overflow-wrap:anywhere}
-  .kgr{font-size:12px;font-weight:800;color:#94a3b8;white-space:nowrap}
-  .kunl{font-size:11.5px;font-weight:900;color:#7dd3fc;background:rgba(56,189,248,.16);
-        border:1px solid rgba(56,189,248,.45);border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .khd{display:flex;align-items:center;gap:5px;min-width:0}
+  .kav{font-size:20px;line-height:1}
+  .kname{display:flex;align-items:baseline;gap:5px;min-width:0;flex:1}
+  .knm{font-size:14.5px;font-weight:900;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kgr{font-size:10px;font-weight:800;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kunl{font-size:9.5px;font-weight:900;color:#7dd3fc;background:rgba(56,189,248,.16);
+        border:1px solid rgba(56,189,248,.45);border-radius:999px;padding:0 5px;white-space:nowrap}
   .kunl[hidden]{display:none}
-  .kana{margin-left:auto;display:inline-flex;align-items:center;min-height:40px;font-size:12.5px;font-weight:900;
-        color:#7dd3fc;text-decoration:none;padding:7px 12px;border-radius:999px;
-        border:1px solid rgba(125,211,252,.35);background:rgba(125,211,252,.1);white-space:nowrap}
+  .kana{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+        width:27px;height:27px;min-height:0;font-size:14px;font-weight:900;line-height:1;
+        color:#7dd3fc;text-decoration:none;padding:0;border-radius:8px;
+        border:1px solid rgba(125,211,252,.35);background:rgba(125,211,252,.1)}
   .kana:active{transform:translateY(1px)}
-  .kstat{font-size:13px;font-weight:800;color:#cbd5e1;line-height:1.75;overflow-wrap:anywhere}
+  .kstat{font-size:11.5px;font-weight:800;color:#cbd5e1;line-height:1.45;overflow-wrap:anywhere}
   .kstat b{color:#fde68a;font-weight:900}
-  .krep{font-size:12.5px;font-weight:800;color:#93c5fd;line-height:1.7;overflow-wrap:anywhere}
+  .krep{font-size:11px;font-weight:800;color:#93c5fd;line-height:1.45;overflow-wrap:anywhere}
   .krep .kverdict{color:#bfdbfe}
   .krep .kwin{color:#64748b;font-weight:700}
-  .kedit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-  .kf{display:flex;flex-direction:column;gap:2px;background:rgba(8,13,24,.5);
-      border:1px solid rgba(255,255,255,.09);border-radius:11px;padding:6px 9px;min-width:0;cursor:text}
+  .kedit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:4px}
+  .kf{display:flex;flex-direction:column;gap:0;background:rgba(8,13,24,.5);
+      border:1px solid rgba(255,255,255,.09);border-radius:8px;padding:3px 6px;min-width:0;cursor:text}
   .kf:focus-within{border-color:rgba(251,191,36,.55);background:rgba(8,13,24,.72)}
-  .kf .lk{font-size:11.5px;font-weight:900;color:#93a4c0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .kf input{width:100%;min-width:0;border:none;background:transparent;color:#fde68a;font-size:19px;font-weight:900;
-            font-family:inherit;outline:none;padding:0;min-height:32px}
+  .kf .lk{font-size:10px;font-weight:900;color:#93a4c0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kf input{width:100%;min-width:0;border:none;background:transparent;color:#fde68a;font-size:15px;font-weight:900;
+            font-family:inherit;outline:none;padding:0;min-height:21px;-moz-appearance:textfield}
+  .kf input::-webkit-outer-spin-button,.kf input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
   .kf input:disabled{color:#64748b;-webkit-text-fill-color:#64748b;opacity:1}
-  .ksave{grid-column:1/-1;appearance:none;border:none;border-radius:11px;min-height:42px;padding:10px 16px;
-         font-size:14px;font-weight:900;font-family:inherit;cursor:pointer;color:#3b2405;
+  .ksave{grid-column:auto;align-self:stretch;appearance:none;border:none;border-radius:8px;min-height:36px;padding:3px 7px;
+         font-size:11px;font-weight:900;font-family:inherit;cursor:pointer;color:#3b2405;white-space:nowrap;
          background:linear-gradient(#fbbf24,#f59e0b);transition:box-shadow .15s,transform .12s,opacity .15s}
   .ksave:active{transform:scale(.98)}
   .ksave:disabled{opacity:.5;cursor:default}
   .ksave.dirty{box-shadow:0 0 0 2px rgba(251,191,36,.55),0 0 16px rgba(251,191,36,.35)}
-  .kbtns{display:flex;flex-wrap:wrap;gap:7px}
-  .kbtns button{font:inherit;font-size:13px;font-weight:900;min-height:40px;padding:8px 12px;border-radius:10px;
+  .kbtns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+  .kbtns button{font:inherit;font-size:10.5px;font-weight:900;min-width:0;min-height:27px;padding:3px 1px;border-radius:7px;
                 cursor:pointer;background:rgba(255,255,255,.07);color:#e2e8f0;border:1px solid rgba(255,255,255,.14);
-                flex:1 1 auto;white-space:nowrap;transition:transform .12s,opacity .15s}
+                white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:transform .12s,opacity .15s}
   .kbtns button:active{transform:scale(.96)}
   .kbtns button:disabled{opacity:.5;cursor:default}
   .kbtns button.warn{background:rgba(239,68,68,.16);color:#fca5a5;border-color:rgba(239,68,68,.4)}
   .kbtns button.go{background:rgba(34,197,94,.18);color:#86efac;border-color:rgba(34,197,94,.45)}
   .kbtns button.onU{background:rgba(56,189,248,.22);color:#7dd3fc;border-color:rgba(56,189,248,.6)}
-  .kst{min-height:20px;font-size:12.5px;font-weight:800;color:#94a3b8;line-height:1.6;overflow-wrap:anywhere}
+  .kst{min-height:0;font-size:11px;font-weight:800;color:#94a3b8;line-height:1.35;overflow-wrap:anywhere}
+  .kst:empty{display:none}
   .kst-ok{color:#86efac}
   .kst-err{color:#fca5a5}
   .kst-busy{color:#fde68a}
@@ -160,15 +159,15 @@
   .kst-info{color:#94a3b8}
 
   /* ── 家庭管理（延後 mount） ── */
-  #adminBox{margin-top:14px;border-top:1px dashed rgba(255,255,255,.12);padding-top:4px}
-  #adminBox summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-size:14px;font-weight:900;
-                    color:#fbbf24;list-style:none;padding:6px 2px;outline:none;user-select:none}
+  #adminBox{margin-top:8px;border-top:1px dashed rgba(255,255,255,.12);padding-top:2px}
+  #adminBox summary{display:flex;align-items:center;min-height:32px;cursor:pointer;font-size:11.5px;font-weight:900;
+                    color:#fbbf24;list-style:none;padding:4px 2px;outline:none;user-select:none}
   #adminBox summary::-webkit-details-marker{display:none}
-  #adminBox summary::before{content:'▸';display:inline-block;margin-right:8px;color:#94a3b8;transition:transform .15s}
+  #adminBox summary::before{content:'▸';display:inline-block;margin-right:5px;color:#94a3b8;transition:transform .15s}
   #adminBox[open] summary::before{transform:rotate(90deg)}
   #adminBox summary:focus-visible{outline:2px solid rgba(251,191,36,.6);outline-offset:2px;border-radius:8px}
 button:focus-visible,input:focus-visible,summary:focus-visible,#homeBtn:focus-visible,#toKid:focus-visible,.kana:focus-visible{outline:2px solid rgba(251,191,36,.75);outline-offset:2px;border-radius:8px}
-  #adminMount{margin-top:8px;min-height:0}
+  #adminMount{margin-top:6px;min-height:0}
 
   /* ── Toast（支援 ↩ 撤銷） ── */
   .toast{position:fixed;left:50%;bottom:48px;transform:translate(-50%,10px);z-index:9998;
@@ -184,33 +183,21 @@ button:focus-visible,input:focus-visible,summary:focus-visible,#homeBtn:focus-vi
   .toastUndo:active{transform:scale(.96)}
   .toastUndo[hidden]{display:none}
 
-  #foot{position:fixed;left:0;right:0;bottom:0;z-index:10;text-align:center;
-        background:linear-gradient(90deg,#4c1d95,#6d28d9);color:#ede9fe;
-        font-size:12px;font-weight:800;padding:6px 8px;letter-spacing:.04em}
-
   @media(max-width:760px){
-    #top{padding:10px 12px;gap:8px;flex-wrap:wrap}
-    #top h1{font-size:17px}
+    #top{padding:7px 9px;gap:6px}
+    #top h1{font-size:15px}
     #top .sub{display:none}
-    #who{margin-left:auto}
-    #toKid{padding:8px 11px;font-size:12.5px}
-    #wrap{padding:14px 12px 86px}
-    .card{padding:15px 13px;border-radius:16px}
-    .famHead{gap:8px}
-    #famName{font-size:21px}
-    .famSide{flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px}
-    .pgrid{grid-template-columns:1fr;gap:8px}
-    .pf{flex-direction:row;align-items:center;gap:8px;padding:8px 11px}
-    .pf > span{flex:1 1 auto;min-width:0}
-    .pf input{width:76px;flex:0 0 76px;text-align:right;font-size:20px}
-    .pf em{flex:0 0 auto}
+    #who{display:none}
+    #toKid{margin-left:auto;padding:4px 9px;font-size:11.5px;min-height:28px}
+    #wrap{padding:8px 8px 20px}
+    .card{padding:8px 9px;border-radius:12px}
+    #famName{font-size:16px}
+    .pgrid{gap:4px}
+    .pf{padding:3px 5px}
+    .pf input{font-size:15.5px}
     #kidGrid{grid-template-columns:1fr}
-    .kedit{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .ksave{grid-column:1/-1}
-    .kf .lk{font-size:11px}
-    .kf input{font-size:18px}
-    .kidcard{padding:12px}
-    .toast{bottom:44px;width:max-content}
+    .kidcard{padding:7px 8px}
+    .toast{bottom:12px;width:max-content}
   }
 
   /* ---- 家長閘 ---- */
@@ -250,25 +237,24 @@ button:focus-visible,input:focus-visible,summary:focus-visible,#homeBtn:focus-vi
 </div>
 
 <div id="top">
-  <a id="homeBtn" href="index.html" title="回登入頁">🏠</a>
-  <h1>🏠 家庭頁</h1>
+  <a id="homeBtn" href="index.html" title="回首頁" aria-label="回首頁">🏠</a>
+  <h1>家庭頁</h1>
   <span class="sub">家庭名片 · 孩子 · 錢與時間 · 參數</span>
   <div id="who">
     <span class="whoBtn on" id="whoName">讀取中…</span>
   </div>
-  <a id="toKid" href="community.html">去小孩那一邊 →</a>
+  <a id="toKid" href="community.html" title="去孩子那一邊">孩子 →</a>
 </div>
 
 <div id="wrap">
   <section class="card" id="familyCard">
     <div class="famHead">
       <div class="famHeadMain">
-        <div class="kicker">🏠 家庭名片</div>
         <h2 id="famName">讀取中…</h2>
       </div>
       <div class="famSide">
         <span id="updAt" class="updAt">讀取中…</span>
-        <button id="refreshBtn" type="button" title="重新讀取全家資料">↻ 重新整理</button>
+        <button id="refreshBtn" type="button" title="重新讀取全家資料" aria-label="重新讀取全家資料">↻</button>
       </div>
     </div>
 
@@ -277,39 +263,30 @@ button:focus-visible,input:focus-visible,summary:focus-visible,#homeBtn:focus-vi
       <button id="retryBtn" type="button">重試</button>
     </div>
 
-    <div id="paramStrip" class="paramStrip">
+    <div id="paramStrip">
       <div class="psHead">
         <span class="psTitle">⚙️ 全家參數</span>
-        <span class="psSub">每日上限 · 答題獎勵 · 匯率（全家共用）</span>
+        <span id="paramMsg" role="status" aria-live="polite"></span>
+        <button id="paramSave" type="button" title="一次過儲存三個全家參數">儲存</button>
       </div>
       <div class="pgrid">
-        <label class="pf"><span>每日娛樂上限</span><input id="capInput" type="number" inputmode="numeric" min="0" max="1440" step="5" placeholder="讀取中…"><em>分鐘／日</em></label>
-        <label class="pf"><span>答對一題</span><input id="perQInput" type="number" inputmode="numeric" min="1" max="500" step="1" placeholder="讀取中…"><em>金幣</em></label>
-        <label class="pf"><span>1 分鐘娛樂</span><input id="rateInput" type="number" inputmode="numeric" min="1" max="600" step="1" placeholder="讀取中…"><em>金幣／分</em></label>
+        <label class="pf"><span>每日上限</span><input id="capInput" type="number" inputmode="numeric" min="0" max="1440" step="5" placeholder="讀取中…" title="每日娛樂上限"><em>分</em></label>
+        <label class="pf"><span>答對一題</span><input id="perQInput" type="number" inputmode="numeric" min="1" max="500" step="1" placeholder="讀取中…" title="答對一題獎勵"><em>幣</em></label>
+        <label class="pf"><span>每分鐘娛樂</span><input id="rateInput" type="number" inputmode="numeric" min="1" max="600" step="1" placeholder="讀取中…" title="每分鐘娛樂金幣"><em>幣</em></label>
       </div>
-      <div class="pbtns">
-        <button id="paramSave" type="button">保存全家參數</button>
-        <span id="paramMsg" role="status" aria-live="polite"></span>
-      </div>
-      <div class="honest" id="paramNote">儲存後即時寫入伺服器（一次過更新三個參數），孩子那台下次讀取就會跟新價錢。星星只負責進化，不能換回時間。</div>
     </div>
 
     <div id="kidsHead">
-      <span class="secLabel">👦 孩子名片 <span id="kidCount"></span></span>
-      <span class="secHint">金幣／星星／解鎖分鐘可以直接改，按「💾 儲存」一次寫入</span>
+      <span class="secLabel">👦 孩子 <span id="kidCount"></span></span>
     </div>
     <div id="kidGrid"><div class="why">讀取中…</div></div>
 
-    <div class="honest">儲存就直接寫入伺服器（以伺服器為準，孩子那台下次讀取就會看到）。無限時間＝一直解鎖，不會倒數；星星只負責進化，不能換回時間。</div>
-
     <details id="adminBox">
-      <summary>🔧 家庭管理（成員 · 封印 · 金幣 · 裝置）</summary>
+      <summary>🔧 家庭管理（成員 · 封印 · 裝置）</summary>
       <div id="adminMount"></div>
     </details>
   </section>
 </div>
-
-<div id="foot">家庭頁 · 實際紀錄</div>
 
 <script src="report-lib.js?v=3.12.4"></script>
 <script src="player.js?v=3.12.4"></script>
@@ -368,6 +345,10 @@ function pickNum(v, dflt){
   if (v === '' || v === null || v === undefined) return dflt;
   var n = Number(v);
   return isFinite(n) ? n : dflt;
+}
+/* 解鎖分鐘欄位一律以「整分鐘」顯示及提交，不足一分鐘以一分鐘計（與 +30 分鐘按鈕一致）。 */
+function remainingMinutes(st){
+  return Math.max(0, Math.ceil(pickNum(st && st.remaining_sec, 0) / 60));
 }
 function fmtClock(ms){
   var d = new Date(typeof ms === 'number' ? ms : Date.now());
@@ -681,19 +662,18 @@ function applyFamily(d, opts){
   syncParamInputs();
   paintParamNote();
   renderKids();
-  var clock = fmtClock(now);
   for (var m = 0; m < KIDS.length; m++) {
     var kid = KIDS[m];
     paintKid(kid.id);
     syncKidInputs(kid.id, null, null);
-    setKidStatus(kid.id, 'ok', '✓ 已更新 ' + clock);
+    setKidStatus(kid.id, 'info', '');
   }
   if (adminBox && adminBox.open) mountAdmin();
 }
 
 function paintHeader(){
   if (famNameEl) famNameEl.textContent = FAMILY.name || ('家庭 ' + FAMILY_ID);
-  if (updAtEl) updAtEl.textContent = LAST_LOAD_AT ? ('最後更新 ' + fmtClock(LAST_LOAD_AT)) : '讀取中…';
+  if (updAtEl) updAtEl.textContent = LAST_LOAD_AT ? ('更新 ' + fmtClock(LAST_LOAD_AT).slice(0, 5)) : '讀取中…';
   if (whoNameEl) whoNameEl.textContent = FAMILY.name || '已登入';
   if (kidCountEl) kidCountEl.textContent = KIDS.length ? ('（' + KIDS.length + ' 位）') : '';
 }
@@ -705,14 +685,17 @@ function kidCardHtml(k){
   var unl = !!st.unlimited;
   var coins = pickNum(st.coins, 0);
   var stars = pickNum(st.stars, 0);
-  var mins = unl ? '' : String(Math.round(pickNum(st.remaining_sec, 0)));
+  var mins = unl ? '' : String(remainingMinutes(st));
+  var name = k.name || '孩子';
   return '<div class="kidcard" data-kid="' + esc(id) + '">' +
     '<div class="khd">' +
       '<span class="kav" aria-hidden="true">' + esc(k.emoji || '🐲') + '</span>' +
-      '<span class="knm">' + esc(k.name || '孩子') + '</span>' +
-      '<span class="kgr">' + esc(k.grade || '') + (k.grade ? ' · ' : '') + 'ID ' + esc(id) + '</span>' +
-      '<span class="kunl" id="kunl-' + id + '"' + (unl ? '' : ' hidden') + '>♾ 無限</span>' +
-      '<a class="kana" href="analysis.html?uid=' + encodeURIComponent(id) + '">📊 學習報告 →</a>' +
+      '<span class="kname">' +
+        '<span class="knm">' + esc(name) + '</span>' +
+        '<span class="kgr">' + esc(k.grade || '') + (k.grade ? ' · ' : '') + 'ID ' + esc(id) + '</span>' +
+      '</span>' +
+      '<span class="kunl" id="kunl-' + id + '"' + (unl ? '' : ' hidden') + '>♾</span>' +
+      '<a class="kana" href="analysis.html?uid=' + encodeURIComponent(id) + '" title="學習報告" aria-label="' + esc(name) + ' 學習報告">📊</a>' +
     '</div>' +
     '<div class="kstat" id="kstat-' + id + '">讀取中…</div>' +
     '<div class="krep" id="krep-' + id + '">讀取中…</div>' +
@@ -720,16 +703,16 @@ function kidCardHtml(k){
       '<label class="kf"><span class="lk">💰 金幣</span><input type="number" inputmode="numeric" min="0" max="999999" step="1" data-k="coins" data-kid="' + id + '" value="' + esc(String(coins)) + '" aria-label="金幣"></label>' +
       '<label class="kf"><span class="lk">⭐ 星星</span><input type="number" inputmode="numeric" min="0" max="99999" step="1" data-k="stars" data-kid="' + id + '" value="' + esc(String(stars)) + '" aria-label="星星"></label>' +
       '<label class="kf"><span class="lk">⏱ 解鎖分鐘</span><input type="number" inputmode="numeric" min="0" max="1440" step="1" data-k="mins" data-kid="' + id + '" value="' + esc(mins) + '"' + (unl ? ' disabled placeholder="無限中"' : ' placeholder="分鐘"') + ' aria-label="解鎖分鐘"></label>' +
-      '<button class="ksave" type="button" data-act="save" data-kid="' + id + '">💾 儲存</button>' +
+      '<button class="ksave" type="button" data-act="save" data-kid="' + id + '" title="儲存 ' + esc(name) + ' 的改動" aria-label="儲存 ' + esc(name) + ' 的改動">💾 儲存</button>' +
     '</div>' +
     '<div class="kbtns">' +
-      '<button type="button" class="warn" data-act="clearCoins" data-kid="' + id + '">🧹 清空金幣</button>' +
-      '<button type="button" class="warn" data-act="clearTime" data-kid="' + id + '">⏱ 清空時間</button>' +
-      '<button type="button" class="go" data-act="addStars" data-kid="' + id + '">+100 ⭐</button>' +
-      '<button type="button" class="go" data-act="addMinutes" data-kid="' + id + '">+30 分鐘</button>' +
-      '<button type="button"' + (unl ? ' class="onU"' : '') + ' id="kunlbtn-' + id + '" data-act="toggleUnl" data-kid="' + id + '">♾ 無限時間（' + (unl ? '開' : '關') + '）</button>' +
+      '<button type="button" class="warn" data-act="clearCoins" data-kid="' + id + '" title="清空金幣">清金幣</button>' +
+      '<button type="button" class="warn" data-act="clearTime" data-kid="' + id + '" title="清空解鎖時間">清時間</button>' +
+      '<button type="button" class="go" data-act="addStars" data-kid="' + id + '" title="加 100 星星">+100⭐</button>' +
+      '<button type="button" class="go" data-act="addMinutes" data-kid="' + id + '" title="加 30 分鐘">+30分</button>' +
+      '<button type="button"' + (unl ? ' class="onU"' : '') + ' id="kunlbtn-' + id + '" data-act="toggleUnl" data-kid="' + id + '" title="無限時間：' + (unl ? '開' : '關') + '">♾ ' + (unl ? '開' : '關') + '</button>' +
     '</div>' +
-    '<div class="kst" id="kst-' + id + '" role="status" aria-live="polite">讀取中…</div>' +
+    '<div class="kst" id="kst-' + id + '" role="status" aria-live="polite"></div>' +
   '</div>';
 }
 function renderKids(){
@@ -752,14 +735,13 @@ function paintKid(id){
   if (!st || !k || !card) return;
   var unl = !!st.unlimited;
   var sec = Math.max(0, Math.round(pickNum(st.remaining_sec, 0)));
-  var timeHtml = unl ? '♾ <b>無限時間</b>'
-    : (sec > 0 ? '⏱ 解鎖剩 <b>' + mmss(sec) + '</b>' : '🔒 學習模式');
+  var timeHtml = unl ? '⏱ ♾ <b>無限</b>'
+    : (sec > 0 ? '⏱ 解鎖 <b>' + mmss(sec) + '</b>' : '🔒 <b>學習</b>');
   var stat = $('kstat-' + id);
   if (stat) {
     var bought = pickNum(st.today_minutes, 0);
     var cap = pickNum(st.today_cap, 0);
-    var boughtHtml = cap > 0 ? ('已買 <b>' + bought + '</b>/' + cap + ' 分鐘') : ('已買 <b>' + bought + '</b> 分鐘');
-    stat.innerHTML = '🎟 ' + boughtHtml + ' · ⭐ 星星 <b>' + pickNum(st.stars, 0) + '</b> · ' + timeHtml;
+    stat.innerHTML = '🎟 已買 <b>' + bought + '</b>' + (cap > 0 ? '/' + cap : '') + '分 · ⭐ <b>' + pickNum(st.stars, 0) + '</b> · ' + timeHtml;
   }
   var rep = $('krep-' + id);
   if (rep) {
@@ -768,25 +750,30 @@ function paintKid(id){
       var verdict = '';
       try { verdict = (typeof verdictShort === 'function') ? verdictShort(r) : ''; } catch(e){ verdict = ''; }
       var sm = r.summary || {};
-      var extra = '';
+      var bits = [];
       if (sm.sample != null && pickNum(sm.sample, 0) > 0) {
-        extra = ' · 首答 ' + pickNum(sm.firstTry, 0) + ' 題 · 重試後答對 ' + pickNum(sm.retried, 0) +
-          ' · 未解出 ' + pickNum(sm.unsolved, 0) + ' · 平均按 ' + pickNum(sm.avgTaps, 1) + ' 次' +
-          (pickNum(sm.fastWrong, 0) > 0 ? ' · <span class="kwin">亂答 ' + pickNum(sm.fastWrong, 0) + ' 題</span>' : '');
+        bits.push('首答 ' + pickNum(sm.firstTry, 0) + '（' + pickNum(r.rate, 0) + '%）');
+        bits.push('重試' + pickNum(sm.retried, 0));
+        bits.push('未解' + pickNum(sm.unsolved, 0));
+        bits.push(pickNum(sm.avgTaps, 1) + '按');
+        if (pickNum(sm.fastWrong, 0) > 0) bits.push('<span class="kwin">亂' + pickNum(sm.fastWrong, 0) + '</span>');
+      } else {
+        bits.push('首答 ' + pickNum(r.rate, 0) + '%');
       }
-      rep.innerHTML = '本週 ' + pickNum(r.n, 0) + ' 題 · 首答正確 ' + pickNum(r.rate, 0) + '%' + extra + ' · 中位 ' +
-        pickNum(r.medSec, 0) + ' 秒 · 活躍 ' + pickNum(r.daysActive, 0) + ' 日' +
-        (pickNum(r.days, 0) > 7 ? ' <span class="kwin">（14 日窗）</span>' : '') +
-        (verdict ? ' <span class="kverdict">' + esc(verdict) + '</span>' : '');
+      bits.push('中位' + pickNum(r.medSec, 0) + 's');
+      bits.push('活躍' + pickNum(r.daysActive, 0) + '日' + (pickNum(r.days, 0) > 7 ? '（' + pickNum(r.days, 0) + '日窗）' : ''));
+      rep.innerHTML = '週' + pickNum(r.n, 0) + '題 · ' + bits.join(' · ') +
+        (verdict ? ' · <span class="kverdict">' + esc(verdict) + '</span>' : '');
     } else {
-      rep.textContent = '暫無週報（答多幾題就有）';
+      rep.textContent = '暫無週報';
     }
   }
   var badge = $('kunl-' + id);
   if (badge) { if (unl) badge.removeAttribute('hidden'); else badge.setAttribute('hidden', ''); }
   var sw = $('kunlbtn-' + id);
   if (sw) {
-    sw.textContent = '♾ 無限時間（' + (unl ? '開' : '關') + '）';
+    sw.textContent = '♾ ' + (unl ? '開' : '關');
+    sw.title = '無限時間：' + (unl ? '開' : '關');
     sw.className = unl ? 'onU' : '';
   }
   updateSaveDirty(id);
@@ -809,7 +796,7 @@ function readInput(id, k){
 function baseVal(st, k){
   if (k === 'coins') return String(st.coins);
   if (k === 'stars') return String(st.stars);
-  return st.unlimited ? '' : String(Math.round(pickNum(st.remaining_sec, 0)));
+  return st.unlimited ? '' : String(remainingMinutes(st));
 }
 function fieldDirty(id, k){
   var st = MONEY[id];
@@ -849,7 +836,7 @@ function syncKidInputs(id, keys, dirtyBefore){
     if (included || !dirty) {
       if (k === 'coins') inp.value = String(pickNum(st.coins, 0));
       else if (k === 'stars') inp.value = String(pickNum(st.stars, 0));
-      else inp.value = st.unlimited ? '' : String(Math.round(pickNum(st.remaining_sec, 0)));
+      else inp.value = st.unlimited ? '' : String(remainingMinutes(st));
     }
     if (k === 'mins') {
       inp.disabled = !!st.unlimited || !!KID_BUSY[id];
@@ -1251,7 +1238,7 @@ function handleKidSave(uid){
   }
   var payload = {};
   var baseCoins = pickNum(st.coins, 0), baseStars = pickNum(st.stars, 0);
-  var baseMins = st.unlimited ? null : Math.round(pickNum(st.remaining_sec, 0));
+  var baseMins = st.unlimited ? null : remainingMinutes(st);
   if (v.vals.coins !== baseCoins) payload.coins = v.vals.coins;
   if (v.vals.stars !== baseStars) payload.stars = v.vals.stars;
   if (!st.unlimited && v.vals.mins !== baseMins) payload.minutes = v.vals.mins;
