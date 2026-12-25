@@ -756,8 +756,10 @@ function paintKid(id){
     : (sec > 0 ? '⏱ 解鎖剩 <b>' + mmss(sec) + '</b>' : '🔒 學習模式');
   var stat = $('kstat-' + id);
   if (stat) {
-    stat.innerHTML = '💰 金幣 <b>' + pickNum(st.coins, 0) + '</b> · ⭐ 星星 <b>' + pickNum(st.stars, 0) + '</b> · ' +
-      timeHtml + ' · 今日已換 ' + pickNum(st.today_minutes, 0) + '/' + pickNum(st.today_cap, 0) + ' 分鐘';
+    var bought = pickNum(st.today_minutes, 0);
+    var cap = pickNum(st.today_cap, 0);
+    var boughtHtml = cap > 0 ? ('已買 <b>' + bought + '</b>/' + cap + ' 分鐘') : ('已買 <b>' + bought + '</b> 分鐘');
+    stat.innerHTML = '🎟 ' + boughtHtml + ' · ⭐ 星星 <b>' + pickNum(st.stars, 0) + '</b> · ' + timeHtml;
   }
   var rep = $('krep-' + id);
   if (rep) {
